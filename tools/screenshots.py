@@ -1,4 +1,4 @@
-# Screenshots da loja (6,9", 1320x2868, em ingles) com o bot do jogo: python3 tools/screenshots.py (Playwright). Saem em /tmp/shots/N.png
+# Screenshots da loja (iPhone 6,3", 1206x2622, em ingles) com o bot do jogo: python3 tools/screenshots.py (Playwright). Saem em /tmp/shots/N.png
 import asyncio
 from playwright.async_api import async_playwright
 BOT="""([n,keepBalls])=>{const E=__egg;for(let f=0;f<n;f++){
@@ -10,7 +10,7 @@ BOT="""([n,keepBalls])=>{const E=__egg;for(let f=0;f<n;f++){
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
-        c=await b.new_context(viewport={'width':440,'height':956},device_scale_factor=3,is_mobile=True,has_touch=True,locale='en-US',
+        c=await b.new_context(viewport={'width':402,'height':874},device_scale_factor=3,is_mobile=True,has_touch=True,locale='en-US',
             user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
         await c.add_init_script("window.requestAnimationFrame=()=>0;localStorage.setItem('eggsplash-boca','1');localStorage.setItem('eggsplash-visto',JSON.stringify(['dourado','podre','galinha','chao','fome','rugido','bola','pintinho','vinganca','nervoso']));Math.random=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}})();")
         pg=await c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
