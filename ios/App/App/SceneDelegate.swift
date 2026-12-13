@@ -31,7 +31,8 @@ class GameViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(GameCenterPlugin())
     }
 
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    // O indicador de início é escondido pelo plugin SystemBars do Capacitor 8 (capacitor.config.json:
+    // plugins.SystemBars.hidden); o Capacitor já sobrescreve prefersHomeIndicatorAutoHidden.
 
     // Um toque perto da borda de baixo vai para o jogo, não para o gesto de voltar ao início.
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .bottom }

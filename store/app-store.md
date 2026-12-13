@@ -107,7 +107,7 @@ Cada execução usa o número da execução do GitHub como número do build. Par
 | URL de suporte | https://github.com/itowers/egg-splash/issues |
 | URL da política de privacidade | https://itowers.github.io/egg-splash/privacidade.html (confira se abre depois do merge) |
 | Direitos autorais | 2026 Igor Torres |
-| Screenshots (iPhone 6,9") | `store/screenshots/` (1320 × 2868), nesta ordem: 1-home, 2-jogo, 4-chuva, 5-fome, 3-jogo, 6-fim |
+| Screenshots (iPhone 6,3", aceito pela Apple) | `store/screenshots/` (1206 × 2622, em inglês, geradas por `tools/screenshots.py`), na ordem dos números |
 | Notas para a revisão | "Jogo arcade offline feito em HTML5/Canvas dentro do app. Recursos nativos: vibração (Core Haptics), placar do Game Center e compartilhar do iOS. Não precisa de login." |
 
 ## 4. Questionários da Apple
