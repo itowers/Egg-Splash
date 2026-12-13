@@ -8,5 +8,10 @@
     "contentInset": "never",
     "backgroundColor": "#6a96aa",
     "allowsLinkPreview": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
   }
 }
