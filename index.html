@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -44,7 +44,7 @@ button svg{display:block;width:100%;height:100%;pointer-events:none}
 @media (hover:hover) and (pointer:fine){
   #bm::after,#broar::after{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);padding:1px 5px;border:2px solid #1b1b1f;background:#ffe46b;color:#1b1b1f;font:700 11px/1.2 monospace;pointer-events:none;white-space:nowrap}
   #broar::after{content:'R'}
-  #bm::after{content:'ESPAÇO'}
+  #bm::after{content:var(--spc,'ESPAÇO')}
 }
 @keyframes roarpulse{50%{fill:#ff6b57}}
 @media (max-width:390px){#controls{padding:0 12px 8px}.dpad,.acts{gap:8px}} /* SE/mini: com botoes 1,15x a fileira nao cabia */
@@ -158,6 +158,7 @@ button svg{display:block;width:100%;height:100%;pointer-events:none}
   <button id="mfirst" hidden>JOGAR COMO 1ª VEZ</button>
   <button id="mstats" hidden>ENVIAR NÚMEROS</button>
   <button id="mgc" hidden>PLACAR GAME CENTER</button>
+  <button id="mlang">IDIOMA</button>
   <button id="mtune" hidden>AJUSTES</button>
   <div class="info" id="minfo"></div>
 </div></div>
@@ -168,6 +169,43 @@ button svg{display:block;width:100%;height:100%;pointer-events:none}
 <script>
 (()=>{
 const W=144,H=192,GROUND=172;
+/* ---------- idiomas (pedido do Igor, 13/12/2026): ingles por padrao; portugues e espanhol pelo idioma do aparelho
+   ou escolhidos no MENU. As chaves sao os textos originais em portugues; tr() devolve a traducao (ou o proprio texto). ---------- */
+const LANGS=['en','pt','es'];
+const I18N={
+en:{'COM FOME!':'HUNGRY!','SEM COMER, PERDE CORAÇÃO!':'NO FOOD = LOSE A HEART!','CHÃO ESCORREGADIO!':'SLIPPERY FLOOR!','PASSE 5X PARA LIMPAR':'RUN OVER IT 5X TO CLEAN',
+  'CALMOU!':'CALM NOW!','CHÃO LIMPO':'CLEAN FLOOR','FAZENDEIRO BRAVO!':'ANGRY FARMER!','COM O SUSTO DO GRITO':'THE ROAR SCARED HIM',
+  'MATA A FOME, MAS ENJOA':'FILLS YOU UP, BUT YUCK','NÃO COMA!':"DON'T EAT IT!",'DESVIE!':'DODGE!','SEGURE A BOCA!':'HOLD MOUTH OPEN!','EMPURRE!':'PUSH!',
+  'PIU!':'PEEP!','ECA!':'YUCK!','FOME':'HUNGRY','HORA DE RUGIR!':'TIME TO ROAR!','APERTE O BOTÃO VERMELHO':'PRESS THE RED BUTTON','NÍVEL ':'LEVEL ',
+  'CHUVA':'EGG','DE OVOS!':'RAIN!','PAUSA':'PAUSE','TOQUE PARA CONTINUAR':'TAP TO CONTINUE','A RAPOSA FICOU':'THE FOX GOT','SEM COMER!':'TOO HUNGRY!',
+  'O FAZENDEIRO':'THE FARMER','ACERTOU!':'GOT YOU!','PONTOS ':'SCORE ','OVOS ':'EGGS ',' NA CHUVA':' IN THE RAIN','MAIOR COMBO ':'BEST COMBO ',
+  'PLATINA':'PLATINUM','OURO':'GOLD','PRATA':'SILVER','BRONZE':'BRONZE','SEM MEDALHA':'NO MEDAL',' COM ':' AT ',' OVOS':' EGGS',' OVO':' EGG',
+  'NOVO RECORDE!':'NEW BEST!','RECORDE ':'BEST ','TOQUE PARA JOGAR':'TAP TO PLAY','PIRÂMIDE':'PYRAMID','A RAPOSA COMEU':'THE FOX ATE',
+  ' VIROU PINTINHO':' BECAME A CHICK',' VIRARAM PINTINHO':' BECAME CHICKS',
+  'MENU':'MENU','CONTINUAR':'CONTINUE','FECHAR':'CLOSE','JOGO NOVO (DESISTIR)':'NEW GAME (QUIT)','JOGO NOVO':'NEW GAME','RESETAR RECORDE':'RESET BEST',
+  'CONFIRMA? ZERA O RECORDE':'SURE? CLEARS YOUR BEST','SEM RECORDE':'NO BEST YET','RECORDE ZERADO':'BEST CLEARED','PLACAR GAME CENTER':'GAME CENTER LEADERBOARD',
+  'ENVIAR NÚMEROS':'SEND STATS','ENVIADO':'SENT','COPIADO':'COPIED','NÃO DEU PARA COPIAR':"COULDN'T COPY",'SEM COMPARTILHAR NESTE APARELHO':'NO SHARING ON THIS DEVICE',
+  'SALVAR':'SAVE','VOLTAR':'BACK','Pirâmide de ovos':'Egg pyramid','Esquerda':'Left','Direita':'Right','Rugir':'Roar','Abrir a boca':'Open mouth',
+  'Ligar som':'Sound on','Desligar som':'Sound off','ESPAÇO':'SPACE','ovos':'eggs'},
+es:{'COM FOME!':'¡CON HAMBRE!','SEM COMER, PERDE CORAÇÃO!':'¡SIN COMER PIERDES VIDA!','CHÃO ESCORREGADIO!':'¡PISO RESBALOSO!','PASSE 5X PARA LIMPAR':'PASA 5X PARA LIMPIAR',
+  'CALMOU!':'¡SE CALMÓ!','CHÃO LIMPO':'PISO LIMPIO','FAZENDEIRO BRAVO!':'¡GRANJERO FURIOSO!','COM O SUSTO DO GRITO':'EL RUGIDO LO ASUSTÓ',
+  'MATA A FOME, MAS ENJOA':'LLENA, PERO DA ASCO','NÃO COMA!':'¡NO LO COMAS!','DESVIE!':'¡ESQUIVA!','SEGURE A BOCA!':'¡MANTÉN LA BOCA!','EMPURRE!':'¡EMPUJA!',
+  'PIU!':'¡PÍO!','ECA!':'¡PUAJ!','FOME':'HAMBRE','HORA DE RUGIR!':'¡HORA DE RUGIR!','APERTE O BOTÃO VERMELHO':'TOCA EL BOTÓN ROJO','NÍVEL ':'NIVEL ',
+  'CHUVA':'¡LLUVIA','DE OVOS!':'DE HUEVOS!','PAUSA':'PAUSA','TOQUE PARA CONTINUAR':'TOCA PARA SEGUIR','A RAPOSA FICOU':'EL ZORRO SE QUEDÓ','SEM COMER!':'¡SIN COMER!',
+  'O FAZENDEIRO':'EL GRANJERO','ACERTOU!':'¡TE DIO!','PONTOS ':'PUNTOS ','OVOS ':'HUEVOS ',' NA CHUVA':' EN LLUVIA','MAIOR COMBO ':'MEJOR COMBO ',
+  'PLATINA':'PLATINO','OURO':'ORO','PRATA':'PLATA','BRONZE':'BRONCE','SEM MEDALHA':'SIN MEDALLA',' COM ':' CON ',' OVOS':' HUEVOS',' OVO':' HUEVO',
+  'NOVO RECORDE!':'¡NUEVO RÉCORD!','RECORDE ':'RÉCORD ','TOQUE PARA JOGAR':'TOCA PARA JUGAR','PIRÂMIDE':'PIRÁMIDE','A RAPOSA COMEU':'EL ZORRO COMIÓ',
+  ' VIROU PINTINHO':' POLLITO',' VIRARAM PINTINHO':' POLLITOS',
+  'MENU':'MENÚ','CONTINUAR':'CONTINUAR','FECHAR':'CERRAR','JOGO NOVO (DESISTIR)':'JUEGO NUEVO (RENDIRSE)','JOGO NOVO':'JUEGO NUEVO','RESETAR RECORDE':'BORRAR RÉCORD',
+  'CONFIRMA? ZERA O RECORDE':'¿SEGURO? BORRA EL RÉCORD','SEM RECORDE':'SIN RÉCORD','RECORDE ZERADO':'RÉCORD BORRADO','PLACAR GAME CENTER':'CLASIFICACIÓN GAME CENTER',
+  'ENVIAR NÚMEROS':'ENVIAR DATOS','ENVIADO':'ENVIADO','COPIADO':'COPIADO','NÃO DEU PARA COPIAR':'NO SE PUDO COPIAR','SEM COMPARTILHAR NESTE APARELHO':'NO SE PUEDE COMPARTIR AQUÍ',
+  'SALVAR':'GUARDAR','VOLTAR':'VOLVER','Pirâmide de ovos':'Pirámide de huevos','Esquerda':'Izquierda','Direita':'Derecha','Rugir':'Rugir','Abrir a boca':'Abrir la boca',
+  'Ligar som':'Activar sonido','Desligar som':'Silenciar','ESPAÇO':'ESPACIO','ovos':'huevos'}};
+const LANG_NAME={en:'LANGUAGE: ENGLISH',pt:'IDIOMA: PORTUGUÊS',es:'IDIOMA: ESPAÑOL'};
+let LANG=(()=>{try{const s=localStorage.getItem('eggsplash-lang');if(LANGS.includes(s))return s;}catch(e){}
+  for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'])){const b=String(l).slice(0,2).toLowerCase();if(LANGS.includes(b))return b;}
+  return 'en';})(); // nenhum dos tres no aparelho: ingles
+const tr=s=>{const d=I18N[LANG];return d&&d[s]!=null?d[s]:s;};
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;ctx.imageSmoothingEnabled=false;
 const HH=22,hud=document.getElementById('hud'),hc=hud.getContext('2d'); // HUD: faixa de W x HH acima do jogo
@@ -575,16 +613,16 @@ const PILE=(()=>{const c=document.createElement('canvas');c.width=9;c.height=8;c
 
 /* ---------- fonte pixel: Silkscreen (Jason Kottke, licenca SIL OFL), convertida em bitmap a 8 px ----------
    cada letra: [avanco, x, y, linhas]; y=0 e o topo da maiuscula (5 px de altura), acentos ficam em y<0 */
-const SILK={"0":[6,1,0,"0110,1001,1001,1001,0110"],"1":[5,1,0,"110,010,010,010,111"],"2":[6,1,0,"1110,0001,0110,1000,1111"],"3":[6,1,0,"1110,0001,0110,0001,1110"],"4":[6,1,0,"1010,1010,1111,0010,0010"],"5":[6,1,0,"1111,1000,1110,0001,1110"],"6":[6,1,0,"0110,1000,1110,1001,0110"],"7":[6,1,0,"1111,0001,0010,0100,0100"],"8":[6,1,0,"0110,1001,0110,1001,0110"],"9":[6,1,0,"0110,1001,0111,0001,0110"],"A":[6,1,0,"0110,1001,1111,1001,1001"],"B":[6,1,0,"1110,1001,1111,1001,1110"],"C":[6,1,0,"0110,1001,1000,1001,0110"],"D":[6,1,0,"1110,1001,1001,1001,1110"],"E":[5,1,0,"111,100,111,100,111"],"F":[5,1,0,"111,100,111,100,100"],"G":[6,1,0,"0111,1000,1011,1001,0110"],"H":[6,1,0,"1001,1001,1111,1001,1001"],"I":[3,1,0,"1,1,1,1,1"],"J":[6,1,0,"0001,0001,0001,1001,0110"],"K":[6,1,0,"1001,1010,1100,1010,1001"],"L":[5,1,0,"100,100,100,100,111"],"M":[7,1,0,"10001,11011,10101,10001,10001"],"N":[7,1,0,"10001,11001,10101,10011,10001"],"O":[6,1,0,"0110,1001,1001,1001,0110"],"P":[6,1,0,"1110,1001,1110,1000,1000"],"Q":[6,1,0,"0110,1001,1001,1001,0110,0001"],"R":[6,1,0,"1110,1001,1110,1010,1001"],"S":[6,1,0,"0111,1000,0110,0001,1110"],"T":[5,1,0,"111,010,010,010,010"],"U":[6,1,0,"1001,1001,1001,1001,0110"],"V":[7,1,0,"10001,10001,01010,01010,00100"],"W":[7,1,0,"10001,10101,10101,10101,01010"],"X":[7,1,0,"10001,01010,00100,01010,10001"],"Y":[7,1,0,"10001,01010,00100,00100,00100"],"Z":[5,1,0,"111,001,010,100,111"],"!":[3,1,0,"1,1,1,0,1"],".":[3,1,4,"1"],":":[3,1,1,"1,0,1"],"-":[5,1,2,"111"],"?":[6,1,0,"1110,0001,0110,0000,0100"],"+":[7,1,0,"00100,00100,11111,00100,00100"],"=":[5,1,1,"111,000,111"],"%":[7,1,0,"11010,11010,00100,01011,01011"],",":[4,1,4,"01,10"],"/":[5,1,0,"001,001,010,100,100"],"(":[4,1,0,"01,10,10,10,01"],")":[4,1,0,"10,01,01,01,10"],"'":[3,1,0,"1,1"],"Ã":[6,1,-3,"0101,1010,0000,0110,1001,1111,1001,1001"],"Á":[6,1,-3,"0010,0100,0000,0110,1001,1111,1001,1001"],"Â":[6,1,-3,"0110,1001,0000,0110,1001,1111,1001,1001"],"À":[6,1,-3,"0100,0010,0000,0110,1001,1111,1001,1001"],"É":[5,1,-3,"001,010,000,111,100,111,100,111"],"Ê":[5,1,-3,"010,101,000,111,100,111,100,111"],"Í":[3,1,-3,"01,10,00,10,10,10,10,10"],"Ó":[6,1,-3,"0010,0100,0000,0110,1001,1001,1001,0110"],"Ô":[6,1,0,"0110,1001,1001,1001,0110"],"Õ":[6,1,-3,"0101,1010,0000,0110,1001,1001,1001,0110"],"Ú":[6,1,-3,"0010,0100,0000,1001,1001,1001,1001,0110"],"Ç":[6,1,0,"0110,1001,1000,1001,0110,0100,1000"]," ":[4]};
+const SILK={"¡":[3,1,0,"1,0,1,1,1"],"¿":[6,1,0,"0010,0000,0110,1000,0111"],"Ñ":[7,1,-3,"01101,10110,00000,10001,11001,10101,10011,10001"],"0":[6,1,0,"0110,1001,1001,1001,0110"],"1":[5,1,0,"110,010,010,010,111"],"2":[6,1,0,"1110,0001,0110,1000,1111"],"3":[6,1,0,"1110,0001,0110,0001,1110"],"4":[6,1,0,"1010,1010,1111,0010,0010"],"5":[6,1,0,"1111,1000,1110,0001,1110"],"6":[6,1,0,"0110,1000,1110,1001,0110"],"7":[6,1,0,"1111,0001,0010,0100,0100"],"8":[6,1,0,"0110,1001,0110,1001,0110"],"9":[6,1,0,"0110,1001,0111,0001,0110"],"A":[6,1,0,"0110,1001,1111,1001,1001"],"B":[6,1,0,"1110,1001,1111,1001,1110"],"C":[6,1,0,"0110,1001,1000,1001,0110"],"D":[6,1,0,"1110,1001,1001,1001,1110"],"E":[5,1,0,"111,100,111,100,111"],"F":[5,1,0,"111,100,111,100,100"],"G":[6,1,0,"0111,1000,1011,1001,0110"],"H":[6,1,0,"1001,1001,1111,1001,1001"],"I":[3,1,0,"1,1,1,1,1"],"J":[6,1,0,"0001,0001,0001,1001,0110"],"K":[6,1,0,"1001,1010,1100,1010,1001"],"L":[5,1,0,"100,100,100,100,111"],"M":[7,1,0,"10001,11011,10101,10001,10001"],"N":[7,1,0,"10001,11001,10101,10011,10001"],"O":[6,1,0,"0110,1001,1001,1001,0110"],"P":[6,1,0,"1110,1001,1110,1000,1000"],"Q":[6,1,0,"0110,1001,1001,1001,0110,0001"],"R":[6,1,0,"1110,1001,1110,1010,1001"],"S":[6,1,0,"0111,1000,0110,0001,1110"],"T":[5,1,0,"111,010,010,010,010"],"U":[6,1,0,"1001,1001,1001,1001,0110"],"V":[7,1,0,"10001,10001,01010,01010,00100"],"W":[7,1,0,"10001,10101,10101,10101,01010"],"X":[7,1,0,"10001,01010,00100,01010,10001"],"Y":[7,1,0,"10001,01010,00100,00100,00100"],"Z":[5,1,0,"111,001,010,100,111"],"!":[3,1,0,"1,1,1,0,1"],".":[3,1,4,"1"],":":[3,1,1,"1,0,1"],"-":[5,1,2,"111"],"?":[6,1,0,"1110,0001,0110,0000,0100"],"+":[7,1,0,"00100,00100,11111,00100,00100"],"=":[5,1,1,"111,000,111"],"%":[7,1,0,"11010,11010,00100,01011,01011"],",":[4,1,4,"01,10"],"/":[5,1,0,"001,001,010,100,100"],"(":[4,1,0,"01,10,10,10,01"],")":[4,1,0,"10,01,01,01,10"],"'":[3,1,0,"1,1"],"Ã":[6,1,-3,"0101,1010,0000,0110,1001,1111,1001,1001"],"Á":[6,1,-3,"0010,0100,0000,0110,1001,1111,1001,1001"],"Â":[6,1,-3,"0110,1001,0000,0110,1001,1111,1001,1001"],"À":[6,1,-3,"0100,0010,0000,0110,1001,1111,1001,1001"],"É":[5,1,-3,"001,010,000,111,100,111,100,111"],"Ê":[5,1,-3,"010,101,000,111,100,111,100,111"],"Í":[3,1,-3,"01,10,00,10,10,10,10,10"],"Ó":[6,1,-3,"0010,0100,0000,0110,1001,1001,1001,0110"],"Ô":[6,1,0,"0110,1001,1001,1001,0110"],"Õ":[6,1,-3,"0101,1010,0000,0110,1001,1001,1001,0110"],"Ú":[6,1,-3,"0010,0100,0000,1001,1001,1001,1001,0110"],"Ç":[6,1,0,"0110,1001,1000,1001,0110,0100,1000"]," ":[4]};
 let TX=null; // contexto alternativo para o texto (ex.: imagem da piramide)
-function textW(s,sc=1){let w=0;for(const ch of String(s).toUpperCase())w+=(SILK[ch]||[4])[0];return Math.max(0,w-2)*sc;}
+function textW(s,sc=1){let w=0;for(const ch of String(tr(String(s))).toUpperCase())w+=(SILK[ch]||[4])[0];return Math.max(0,w-2)*sc;}
 // Sombra com cuidado (as letras tem so 4 px de largura):
 //  - tamanho 1: sombra so para baixo, para nao entupir o espaco entre as letras;
 //  - tamanho 2+: sombra diagonal fina (metade de um pixel da letra), para nao comer o miolo das letras;
 //  - acentos nao ganham sombra (o til com sombra vira dois riscos).
 function text(s,x,y,sc=1,col=PAL.k,align='center',sh=null){
   const ctx=TX||cv.getContext('2d');
-  s=String(s).toUpperCase();
+  s=String(tr(String(s))).toUpperCase();
   const tw=textW(s,sc);
   const sx=(align==='center'?Math.round(x-tw/2):align==='right'?x-tw:x)-sc; // -sc: a letra tem 1 px de folga a esquerda
   const draw=(ox,oy,c,shadow)=>{ctx.fillStyle=c;let px=sx;
@@ -1934,7 +1972,7 @@ function render(){
   if(state==='play'&&roarHint>0&&rainT===0&&frame%24<16){text('HORA DE RUGIR!',W/2,94,1,PAL.y,'center',PAL.k);text('APERTE O BOTÃO VERMELHO',W/2,103,1,PAL.t,'center',PAL.k);}
   if(state==='play'&&dirtHint>0&&hintMsg&&rainT===0&&frame%24<17){text(hintMsg[0],W/2,94,1,hintMsg[0]==='CALMOU!'?PAL.y:PAL.r,'center',PAL.k);if(hintMsg[1])text(hintMsg[1],W/2,103,1,PAL.t,'center',PAL.k);}
   if(state==='play'&&multT>0&&frame%16<11)text('COMBO X'+mult()+'!',W/2,88,1,mult()>2?PAL.o:PAL.y,'center',PAL.k);
-  if(state==='play'&&lvlT>0&&rainT===0)text('NÍVEL '+lvl,W/2,62,2,frame%16<8?PAL.y:PAL.o,'center',PAL.k); // galinha nova no poleiro = nivel novo
+  if(state==='play'&&lvlT>0&&rainT===0)text(tr('NÍVEL ')+lvl,W/2,62,2,frame%16<8?PAL.y:PAL.o,'center',PAL.k); // galinha nova no poleiro = nivel novo
   if(state!=='title'){
     if(rainT>0){
       if(rainT>RAIN_LEN-20){ctx.fillStyle='rgba(255,236,160,'+((rainT-(RAIN_LEN-20))/40)+')';ctx.fillRect(0,0,W,H);}
@@ -1955,15 +1993,15 @@ function render(){
     {const fome=losses[losses.length-1]==='fome'; // causa do ultimo coracao: responde "por que perdi?"
     text(fome?'A RAPOSA FICOU':'O FAZENDEIRO',W/2,40,1,PAL.r,'center',PAL.k);
     text(fome?'SEM COMER!':'ACERTOU!',W/2,48,2,PAL.r,'center',PAL.k);}
-    text('PONTOS '+pts,W/2,62,2,PAL.t,'center',PAL.k);
-    text('OVOS '+score+(rainEaten?' + '+rainEaten+' NA CHUVA':''),W/2,76,1,PAL.w);
-    text('MAIOR COMBO '+maxCombo,W/2,84,1,PAL.w);
+    text(tr('PONTOS ')+pts,W/2,62,2,PAL.t,'center',PAL.k);
+    text(tr('OVOS ')+score+(rainEaten?' + '+rainEaten+tr(' NA CHUVA'):''),W/2,76,1,PAL.w);
+    text(tr('MAIOR COMBO ')+maxCombo,W/2,84,1,PAL.w);
     const m=MEDALS.find(m=>score>=m[0]); // medalha por ovos fora da chuva (nao depende do multiplicador)
     if(m){drawMedal(W/2,106,m);text(m[1],W/2,116,1,m[2]);} // fundo escuro: sem sombra no texto pequeno
     else text('SEM MEDALHA',W/2,102,1,PAL.g);
     const nx=[...MEDALS].reverse().find(m=>score<m[0]);
-    if(nx)text(nx[1]+' COM '+nx[0]+' OVOS',W/2,125,1,PAL.w);
-    text(newBest?'NOVO RECORDE!':'RECORDE '+best,W/2,134,1,PAL.y);
+    if(nx)text(tr(nx[1])+tr(' COM ')+nx[0]+tr(' OVOS'),W/2,125,1,PAL.w);
+    text(newBest?'NOVO RECORDE!':tr('RECORDE ')+best,W/2,134,1,PAL.y);
     if(overT>OVER_LOCK&&Math.floor(frame/30)%2)text('TOQUE PARA JOGAR',W/2,142,1,PAL.t);
     // botao: ver a piramide de ovos
     ctx.fillStyle=PAL.k;ctx.fillRect(PB.x-1,PB.y-1,PB.w+2,PB.h+2);
@@ -2028,8 +2066,8 @@ function drawPyramid(list,chicks){
   // textos
   TX=g;const say=(t,x,y,sc,col)=>text(t,x,y,sc,col,'center',PAL.k);
   say('A RAPOSA COMEU',PW/2,8,1,PAL.t);
-  {const t=n+(n===1?' OVO':' OVOS');say(t,PW/2,18,textW(t,3)<=PW-8?3:2,PAL.y);} // numero grande nao cabe em 3x
-  if(nc)say('+'+chicks+(chicks===1?' VIROU PINTINHO':' VIRARAM PINTINHO'),PW/2,PH-FOOT+14,1,PAL.t);
+  {const t=n+tr(n===1?' OVO':' OVOS');say(t,PW/2,18,textW(t,3)<=PW-8?3:2,PAL.y);} // numero grande nao cabe em 3x
+  if(nc)say('+'+chicks+tr(chicks===1?' VIROU PINTINHO':' VIRARAM PINTINHO'),PW/2,PH-FOOT+14,1,PAL.t);
   say('EGG SPLASH',PW/2,PH-11,1,PAL.w);
   TX=null;
   // versao grande para exportar (pixels inteiros, ~1080 px de largura)
@@ -2042,7 +2080,7 @@ let pyrBlob=null,pyrName='';
 const pyrOpen=()=>!pyrEl.hidden;
 function openPyr(){
   const out=drawPyramid(eaten,hatched);
-  pyrImg.src=out.toDataURL('image/png');pyrBlob=null;pyrName='egg-splash-'+eaten.length+'-ovos.png';
+  pyrImg.src=out.toDataURL('image/png');pyrBlob=null;pyrName='egg-splash-'+eaten.length+'-'+tr('ovos')+'.png';
   out.toBlob(b=>{pyrBlob=b;},'image/png'); // pronto antes do toque em SALVAR (o compartilhar do iOS exige o gesto)
   pyrEl.hidden=false;sfx.levelup();
 }
@@ -2137,14 +2175,15 @@ const menuEl=document.getElementById('menu'),menuInfo=document.getElementById('m
 const menuOpen=()=>!menuEl.hidden;
 let menuArm=null,menuArmT=0;
 function renderMenu(){const g=state==='play'||state==='pause';
-  document.getElementById('mcont').textContent=g?'CONTINUAR':'FECHAR';
-  document.getElementById('mnew').textContent=g?'JOGO NOVO (DESISTIR)':'JOGO NOVO';
+  document.getElementById('mcont').textContent=tr(g?'CONTINUAR':'FECHAR');
+  document.getElementById('mnew').textContent=tr(g?'JOGO NOVO (DESISTIR)':'JOGO NOVO');
   document.getElementById('mtune').hidden=!DEBUG;
   document.getElementById('mfirst').hidden=!DEBUG;document.getElementById('mstats').hidden=!(DEBUG||STATS); // so no modo de teste (ou com ?stats=1)
   document.getElementById('mgc').hidden=!GC;
   for(const [id,t,c] of [['mbest','RESETAR RECORDE','CONFIRMA? ZERA O RECORDE'],['mfirst','JOGAR COMO 1ª VEZ','CONFIRMA? ZERA TUDO']]){
-    const b=document.getElementById(id);b.textContent=menuArm===id?c:t;b.classList.toggle('warn',menuArm===id);}}
-function openMenu(){unlockAudio();if(state==='play'){state='pause';sfx.pause();}menuArm=null;menuInfo.textContent=(best?'RECORDE '+best:'SEM RECORDE')+(DEBUG?' · MODO DE TESTE':'');renderMenu();menuEl.hidden=false;}
+    const b=document.getElementById(id);b.textContent=tr(menuArm===id?c:t);b.classList.toggle('warn',menuArm===id);}}
+function openMenuInfo(){menuInfo.textContent=(best?tr('RECORDE ')+best:tr('SEM RECORDE'))+(DEBUG?' · MODO DE TESTE':'');}
+function openMenu(){unlockAudio();if(state==='play'){state='pause';sfx.pause();}menuArm=null;openMenuInfo();renderMenu();menuEl.hidden=false;}
 function closeMenu(resume){menuEl.hidden=true;menuArm=null;if(resume&&state==='pause'){state='play';sfx.resume();}}
 function toTitle(){items=[];parts=[];puddles=[];bird=null;rainT=0;quake=0;resetFarm();Object.assign(fox,{x:W/2-8,vx:0,stun:0,chew:0,roar:0,big:0,sick:0,halt:0});state='title';loadBest();}
 function clearBest(){try{['eggsplash-pts','eggsplash-pts-c','eggsplash-pts-b','eggsplash-best'].forEach(k=>localStorage.removeItem(k))}catch(e){}best=0;newBest=false;}
@@ -2152,7 +2191,7 @@ function armed(id){const n=performance.now();if(menuArm===id&&n-menuArmT<4000){m
 const mb=(id,f)=>document.getElementById(id).addEventListener('click',e=>{e.stopPropagation();unlockAudio();f();});
 mb('mcont',()=>closeMenu(true));
 mb('mnew',()=>{closeMenu(false);reset();});
-mb('mbest',()=>{if(!armed('mbest'))return;clearBest();if(state!=='play'&&state!=='pause')toTitle();menuInfo.textContent='RECORDE ZERADO';renderMenu();tone(880,0,.06,'square',.05);});
+mb('mbest',()=>{if(!armed('mbest'))return;clearBest();if(state!=='play'&&state!=='pause')toTitle();menuInfo.textContent=tr('RECORDE ZERADO');renderMenu();tone(880,0,.06,'square',.05);});
 mb('mfirst',()=>{if(!armed('mfirst'))return;clearBest();
   try{['eggsplash-boca','eggsplash-visto'].forEach(k=>localStorage.removeItem(k))}catch(e){}
   mouthKnown=false;seenNow=new Set();closeMenu(false);toTitle();tone(880,0,.06,'square',.05);tone(1319,0,.06,'square',.05,.08);});
@@ -2160,13 +2199,14 @@ mb('mtune',()=>{closeMenu(false);openTune();});
 /* ENVIAR NUMEROS (modo de teste ou ?stats=1): o tester manda o resumo e o registro das partidas pelo compartilhar do iOS
    (WhatsApp, Mensagens, e-mail). Nada sai do aparelho sozinho: so quando a pessoa toca aqui e escolhe para onde mandar. */
 mb('mstats',()=>{let log='[]';try{log=localStorage.getItem('eggsplash-log')||'[]'}catch(e){}
-  const resumo='EGG SPLASH\n'+statsLines().join('\n'),done=m=>{menuInfo.textContent=m;};
+  const resumo='EGG SPLASH\n'+statsLines().join('\n'),done=m=>{menuInfo.textContent=tr(m);};
   try{const file=new File([log],'eggsplash-partidas.json',{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:resumo,title:'Egg Splash'}).then(()=>done('ENVIADO'),()=>{});return;}}catch(e){}
   if(navigator.share){navigator.share({text:resumo,title:'Egg Splash'}).then(()=>done('ENVIADO'),()=>{});return;}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(resumo+'\n'+log).then(()=>done('COPIADO'),()=>done('NÃO DEU PARA COPIAR'));return;}
   done('SEM COMPARTILHAR NESTE APARELHO');});
 mb('mgc',()=>{closeMenu(true);gcShow();});
+mb('mlang',()=>{LANG=LANGS[(LANGS.indexOf(LANG)+1)%LANGS.length];try{localStorage.setItem('eggsplash-lang',LANG)}catch(e){}applyLang();renderMenu();openMenuInfo();tone(880,0,.05,'square',.04);});
 menuEl.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===menuEl)closeMenu(true);}); // tocar fora da caixa = continuar
 let dbgTaps=0,dbgT=0;
 document.getElementById('menuhd').addEventListener('pointerdown',e=>{const n=performance.now();dbgTaps=n-dbgT<800?dbgTaps+1:1;dbgT=n; // 5 toques seguidos: modo de teste
@@ -2176,7 +2216,17 @@ document.getElementById('menuhd').addEventListener('pointerdown',e=>{const n=per
 document.getElementById('pause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
   if(pyrOpen()||tuneOpen())return;if(menuOpen())closeMenu(true);else openMenu();});
 const sndBtn=document.getElementById('snd');
-function drawSnd(){sndBtn.innerHTML=SND_SVG(muted);sndBtn.setAttribute('aria-label',muted?'Ligar som':'Desligar som');}
+function applyLang(){ // textos fixos do HTML e nomes para o VoiceOver
+  document.documentElement.lang=LANG==='pt'?'pt-BR':LANG;
+  for(const [id,t] of [['menuhd','MENU'],['mstats','ENVIAR NÚMEROS'],['mgc','PLACAR GAME CENTER'],['pyrsave','SALVAR'],['pyrclose','VOLTAR']])document.getElementById(id).textContent=tr(t);
+  document.getElementById('mlang').textContent=LANG_NAME[LANG];
+  document.getElementById('pyrimg').alt=tr('Pirâmide de ovos');
+  for(const [id,t] of [['bl','Esquerda'],['br','Direita'],['broar','Rugir'],['bm','Abrir a boca']])document.getElementById(id).setAttribute('aria-label',tr(t));
+  document.documentElement.style.setProperty('--spc','"'+tr('ESPAÇO')+'"');
+  if(typeof sndBtn!=='undefined')drawSnd();
+}
+applyLang();
+function drawSnd(){sndBtn.innerHTML=SND_SVG(muted);sndBtn.setAttribute('aria-label',tr(muted?'Ligar som':'Desligar som'));}
 function toggleMute(){setMuted(!muted);drawSnd();if(!muted)tone(880,0,.06,'square',.05);}
 sndBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleMute();});drawSnd();
 // botao de velocidade 1x / 2x (o jogo todo roda 2 passos por frame: raposa, objetos, timers e ceu)
