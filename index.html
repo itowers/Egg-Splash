@@ -21,7 +21,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0} /* retrato: o jogo encosta na barra do topo e a folga fica acima dos botoes (antes sobrava uma faixa vazia no topo) */
+@media (orientation:landscape) and (min-aspect-ratio:5/4){#stage{justify-content:center}}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:6px solid var(--ink);
   box-shadow:6px 6px 0 rgba(0,0,0,.16);background:#9fd3e0}
 /* HUD fora da tela do jogo: faixa propria logo acima, com a mesma largura */
@@ -186,7 +187,7 @@ en:{'COM FOME!':'HUNGRY!','SEM COMER, PERDE CORAÇÃO!':'NO FOOD = LOSE A HEART!
   'CONFIRMA? ZERA O RECORDE':'SURE? CLEARS YOUR BEST','SEM RECORDE':'NO BEST YET','RECORDE ZERADO':'BEST CLEARED','PLACAR GAME CENTER':'GAME CENTER LEADERBOARD',
   'ENVIAR NÚMEROS':'SEND STATS','ENVIADO':'SENT','COPIADO':'COPIED','NÃO DEU PARA COPIAR':"COULDN'T COPY",'SEM COMPARTILHAR NESTE APARELHO':'NO SHARING ON THIS DEVICE',
   'SALVAR':'SAVE','VOLTAR':'BACK','Pirâmide de ovos':'Egg pyramid','Esquerda':'Left','Direita':'Right','Rugir':'Roar','Abrir a boca':'Open mouth',
-  'Ligar som':'Sound on','Desligar som':'Sound off','ESPAÇO':'SPACE','ovos':'eggs'},
+  'Ligar som':'Sound on','Desligar som':'Sound off','Velocidade normal':'Normal speed','Velocidade 2x':'2x speed','ESPAÇO':'SPACE','ovos':'eggs'},
 es:{'COM FOME!':'¡CON HAMBRE!','SEM COMER, PERDE CORAÇÃO!':'¡SIN COMER PIERDES VIDA!','CHÃO ESCORREGADIO!':'¡PISO RESBALOSO!','PASSE 5X PARA LIMPAR':'PASA 5X PARA LIMPIAR',
   'CALMOU!':'¡SE CALMÓ!','CHÃO LIMPO':'PISO LIMPIO','FAZENDEIRO BRAVO!':'¡GRANJERO FURIOSO!','COM O SUSTO DO GRITO':'EL RUGIDO LO ASUSTÓ',
   'MATA A FOME, MAS ENJOA':'LLENA, PERO DA ASCO','NÃO COMA!':'¡NO LO COMAS!','DESVIE!':'¡ESQUIVA!','SEGURE A BOCA!':'¡MANTÉN LA BOCA!','EMPURRE!':'¡EMPUJA!',
@@ -200,7 +201,7 @@ es:{'COM FOME!':'¡CON HAMBRE!','SEM COMER, PERDE CORAÇÃO!':'¡SIN COMER PIERD
   'CONFIRMA? ZERA O RECORDE':'¿SEGURO? BORRA EL RÉCORD','SEM RECORDE':'SIN RÉCORD','RECORDE ZERADO':'RÉCORD BORRADO','PLACAR GAME CENTER':'CLASIFICACIÓN GAME CENTER',
   'ENVIAR NÚMEROS':'ENVIAR DATOS','ENVIADO':'ENVIADO','COPIADO':'COPIADO','NÃO DEU PARA COPIAR':'NO SE PUDO COPIAR','SEM COMPARTILHAR NESTE APARELHO':'NO SE PUEDE COMPARTIR AQUÍ',
   'SALVAR':'GUARDAR','VOLTAR':'VOLVER','Pirâmide de ovos':'Pirámide de huevos','Esquerda':'Izquierda','Direita':'Derecha','Rugir':'Rugir','Abrir a boca':'Abrir la boca',
-  'Ligar som':'Activar sonido','Desligar som':'Silenciar','ESPAÇO':'ESPACIO','ovos':'huevos'}};
+  'Ligar som':'Activar sonido','Desligar som':'Silenciar','Velocidade normal':'Velocidad normal','Velocidade 2x':'Velocidad 2x','ESPAÇO':'ESPACIO','ovos':'huevos'}};
 const LANG_NAME={en:'LANGUAGE: ENGLISH',pt:'IDIOMA: PORTUGUÊS',es:'IDIOMA: ESPAÑOL'};
 let LANG=(()=>{try{const s=localStorage.getItem('eggsplash-lang');if(LANGS.includes(s))return s;}catch(e){}
   for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'])){const b=String(l).slice(0,2).toLowerCase();if(LANGS.includes(b))return b;}
@@ -522,7 +523,7 @@ let chaoLate=0,dirtF=0,dirtMax=0,dirt=0,dirtHint=0,dirtSeen=false,missed=0,calm=
    - respiro depois da bolada: a raposa pisca invencivel GRACE_INV frames depois da tontura e o fazendeiro descansa REST_T;
    - o chao sujo some sozinho (1 gota a cada DIRT_DECAY sem perder ovo) e so deixa o chao escorregadio e o fazendeiro bravo
      (sem bolas e mira a mais). */
-const BOLA_P0=.35,BOLA_AIM0=.4,BOLA_ERR0=.4,GRACE_INV=60,REST_T=90;let farmerRest=0,dirtT=0;
+const BOLA_P0=.35,BOLA_AIM0=.2,BOLA_ERR0=.4,GRACE_INV=60,REST_T=90;let farmerRest=0,dirtT=0;
 /* v10 (Igor): o chao sujo = os ovos que estao no chao (gotas no HUD = poças, ate DIRT_MAX). Cada poça some depois que a raposa
    passa por ela WEAR_N vezes: a cada passada ela encolhe (fica mais estreita e a gema menor), sem mudar a opacidade.
    O fazendeiro nao fica mais bravo pelos ovos no chao: ele fica NERVOSO logo depois de um rugido (STRESS_T), quando corre
@@ -586,6 +587,7 @@ function revengeBall(){if(BOLA_VAR!=='vinganca')return;const L=level(),fc=fox.x+
 const FARM_TIER=[0,0,0,1,1,2,2,3],FARM_S=[1,1.15,1.3,1.3],FARM_LEAD=[40,33,29,24],FARM_GAP=[99,5,4,4],FARM_FALL=[1,1,.92,.92];
 const farmerTier=()=>FARM_TIER[Math.min(lvl,7)]||0;let fGrowT=0;
 const leadBall=()=>{const b=FARM_LEAD[farmerTier()];return stressT>0?Math.max(24,b-16):b;}; // nervoso (depois do rugido): chega mais rapido e solta antes // nervoso (depois do rugido): chega mais rapido e solta antes
+function hintText(a,b,c){const sc=textW(a,2)<=W-24?2:1;text(a,W/2,sc>1?90:94,sc,c,'center',PAL.k);if(b)text(b,W/2,103,1,PAL.t,'center',PAL.k);} // aviso: 1a linha maior quando cabe na tela
 function bolaHint(a,b,t=150){hintMsg=[a,b];dirtHint=t;}
 const dirtK=()=>dirt/DIRT_MAX;
 const curveS=()=>score+missed; // ovos que a curva enxerga: comidos + perdidos
@@ -1773,7 +1775,7 @@ function drawHud(){
     hc.fillStyle=PAL.k;hc.fillRect(0,13,46,4);hc.fillStyle=fox.big<BIG_WARN&&frame%10<5?PAL.t:PAL.y;hc.fillRect(1,14,Math.ceil(44*f),2);}
   text(pts,W-1,MA.pop>4?2:3,2,MA.pop>0?PAL.y:PAL.t,'right',PAL.k); // pop quando os pontos sobem
   {const px=W-1-textW(pts,2)-11,m=mult();hc.drawImage(PILE,px,5); // pontos (com o multiplicador do combo)
-    if(m>1)text('X'+m,px-3,6,1,m>2?PAL.o:PAL.y,'right',PAL.k);}
+    if(m>1)text('X'+m,px-3,3,2,m>2?PAL.o:PAL.y,'right',PAL.k);} // x2/x3 do combo no tamanho dos pontos
   // o medidor do rugido fica so no botao RUGIR (a barra "NIVEL" do HUD saiu: parecia nivel e repetia o botao)
   TX=null;
 }
@@ -1990,8 +1992,8 @@ function render(){
     return;
   }
   drawHud();
-  if(state==='play'&&roarHint>0&&rainT===0&&frame%24<16){text('HORA DE RUGIR!',W/2,94,1,PAL.y,'center',PAL.k);text('APERTE O BOTÃO VERMELHO',W/2,103,1,PAL.t,'center',PAL.k);}
-  if(state==='play'&&dirtHint>0&&hintMsg&&rainT===0&&frame%24<17){text(hintMsg[0],W/2,94,1,hintMsg[0]==='CALMOU!'?PAL.y:PAL.r,'center',PAL.k);if(hintMsg[1])text(hintMsg[1],W/2,103,1,PAL.t,'center',PAL.k);}
+  if(state==='play'&&roarHint>0&&rainT===0&&frame%24<16)hintText('HORA DE RUGIR!','APERTE O BOTÃO VERMELHO',PAL.y);
+  if(state==='play'&&dirtHint>0&&hintMsg&&rainT===0&&frame%24<17)hintText(hintMsg[0],hintMsg[1],hintMsg[0]==='CALMOU!'?PAL.y:PAL.r);
   if(state==='play'&&multT>0&&frame%16<11)text('COMBO X'+mult()+'!',W/2,88,1,mult()>2?PAL.o:PAL.y,'center',PAL.k);
   if(state==='play'&&lvlT>0&&rainT===0)text(tr('NÍVEL ')+lvl,W/2,62,2,frame%16<8?PAL.y:PAL.o,'center',PAL.k); // galinha nova no poleiro = nivel novo
   if(state!=='title'){
@@ -2012,11 +2014,12 @@ function render(){
     ctx.drawImage(FARMER.angry,Math.round(farmer.x),LEDGE_Y-11); // o fazendeiro acordou de vez (fica claro, por cima do escuro)
     if(frame%30<20)text('!',Math.round(farmer.x)+6,LEDGE_Y-19,1,PAL.y,'center',PAL.k);
     {const fome=losses[losses.length-1]==='fome'; // causa do ultimo coracao: responde "por que perdi?"
-    text(fome?'A RAPOSA FICOU':'O FAZENDEIRO',W/2,40,1,PAL.r,'center',PAL.k);
-    text(fome?'SEM COMER!':'ACERTOU!',W/2,48,2,PAL.r,'center',PAL.k);}
-    text(tr('PONTOS ')+pts,W/2,62,2,PAL.t,'center',PAL.k);
-    text(tr('OVOS ')+score+(rainEaten?' + '+rainEaten+tr(' NA CHUVA'):''),W/2,76,1,PAL.w);
-    text(tr('MAIOR COMBO ')+maxCombo,W/2,84,1,PAL.w);
+    text(fome?'A RAPOSA FICOU':'O FAZENDEIRO',W/2,43,1,PAL.r,'center',PAL.k);
+    text(fome?'SEM COMER!':'ACERTOU!',W/2,51,2,PAL.r,'center',PAL.k);}
+    text(tr('PONTOS ')+pts,W/2,64,2,PAL.t,'center',PAL.k);
+    {const a=tr('OVOS ')+score,b=rainEaten?' + '+rainEaten+tr(' NA CHUVA'):'',x0=Math.round(W/2-(textW(a)+(b?textW(b)+2:0))/2); // a medalha conta so os ovos fora da chuva: esses em branco, os da chuva em cinza
+      text(a,x0,77,1,PAL.w,'left');if(b)text(b,x0+textW(a)+2,77,1,PAL.g,'left');}
+    text(tr('MAIOR COMBO ')+maxCombo,W/2,85,1,PAL.w);
     const m=MEDALS.find(m=>score>=m[0]); // medalha por ovos fora da chuva (nao depende do multiplicador)
     if(m){drawMedal(W/2,106,m);text(m[1],W/2,116,1,m[2]);} // fundo escuro: sem sombra no texto pequeno
     else text('SEM MEDALHA',W/2,102,1,PAL.g);
@@ -2257,7 +2260,7 @@ function SPD_SVG(fast){const t=fast?'2X':'1X';let r='';
   [...t].forEach((ch,n)=>GLYPH[ch].forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#')r+=`<rect x="${3+n*4+x}" y="${2+y}" width="1" height="1" fill="#1b1b1f"/>`;})));
   return '<svg viewBox="0 0 13 11" shape-rendering="crispEdges"><rect x="0" y="0" width="13" height="11" fill="#1b1b1f"/>'+
     `<rect x="1" y="1" width="11" height="7" fill="${fast?'#f4c430':'#ebe6dc'}"/><rect x="1" y="8" width="11" height="2" fill="${fast?'#b0821a':'#8a6670'}"/>`+r+'</svg>';}
-function drawSpd(){spdBtn.hidden=!DEBUG;spdBtn.innerHTML=SPD_SVG(speed===2);spdBtn.setAttribute('aria-label',speed===2?'Velocidade normal':'Velocidade 2x');spdBtn.setAttribute('aria-pressed',speed===2);}
+function drawSpd(){spdBtn.hidden=!DEBUG;spdBtn.innerHTML=SPD_SVG(speed===2);spdBtn.setAttribute('aria-label',tr(speed===2?'Velocidade normal':'Velocidade 2x'));spdBtn.setAttribute('aria-pressed',speed===2);}
 function toggleSpeed(){unlockAudio();speed=speed===2?1:2;try{localStorage.setItem('eggsplash-speed',speed)}catch(e){}
   drawSpd();tone(speed===2?988:660,0,.05,'square',.04);if(speed===2)tone(1319,0,.05,'square',.04,.06);}
 spdBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleSpeed();});drawSpd();
