@@ -69,7 +69,7 @@ button svg{display:block;width:100%;height:100%;pointer-events:none}
   border:4px solid var(--ink);box-shadow:inset 0 -4px 0 var(--btnsh);padding:12px 18px 14px}
 #pyr button:active{box-shadow:none;transform:translateY(3px)}
 #pyr #pyrsave{background:#f4c430;box-shadow:inset 0 -4px 0 #b0821a}
-@media (orientation:landscape) and (min-aspect-ratio:5/4){
+@media (orientation:landscape) and (min-aspect-ratio:1/1){
   #top{position:absolute;z-index:5;left:0;right:0;pointer-events:none;
     top:calc(env(safe-area-inset-top) + 8px);
     padding:0 calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px)}
@@ -2349,7 +2349,7 @@ drawTuneBtn();syncCtrl();
    tinha ~1/3 da largura da tela). Se nao couber do lado (iPhone Duo fechado), volta para cima. */
 function fit(){
   const ctl=document.getElementById('controls'),dp=document.querySelector('.dpad'),stg=document.getElementById('stage');
-  const land=matchMedia('(orientation:landscape) and (min-aspect-ratio:5/4)').matches;
+  const land=matchMedia('(orientation:landscape) and (min-aspect-ratio:1/1)').matches;
   if(land)ctl.style.width=''; // paisagem: controles absolutos nos cantos (CSS)
   else ctl.style.width=stg.getBoundingClientRect().width+'px'; /* retrato: a fileira de botoes ocupa a largura toda da tela: setas
      coladas na borda esquerda (movimento) e rugido + boca na borda direita (acao), onde o polegar alcanca sem esticar */
@@ -2369,7 +2369,7 @@ function fit(){
   let s=sTop,hudSide=false;
   if(side){const s2=Math.max(1,Math.min((aw-12)/W,(st.height-2*GAP)/H));
     const cw=W*s2,left=(st.width-cw)/2,avail=left-10-side.pr; // espaco entre a pausa e a moldura
-    if(avail>=110&&s2>sTop){s=s2;hudSide=Math.min(avail,cw);}}
+    if(avail>=110&&avail>=cw*.5&&s2>sTop){s=s2;hudSide=Math.min(avail,cw);}} // HUD do lado so se ficar com pelo menos metade da largura do jogo (no Duo aberto ficava minusculo: entao vai para cima)
   // conteudo do jogo com largura 3u e altura 4u px (proporcao 144x192 exata; o * usa border-box, entao a moldura soma 2B)
   const u=Math.max(1,Math.floor((W*s-2*B)/3)),ow=3*u+2*B,oh=4*u+2*B;
   const hw=hudSide?Math.floor(hudSide):ow,hh=Math.round(hw*HH/W); // o HUD fica alinhado com a moldura por fora, como antes
