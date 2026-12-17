@@ -1162,7 +1162,7 @@ function sawNew(k){if(seenNow.has(k))return;seenNow.add(k);try{localStorage.setI
 const CHICK_VET=90,HEN_AUTO=150; // veterano: pintinho -> galinha em 1,5 s; galinha sobe sozinha em 2,5 s
 // Veterano tambem pula a espera do nivel 1: o 1o ovo ja choca (o nivel 2 e pedido desde o 0) e ate 2 objetos caem juntos antes dos 5 ovos.
 // (Com 1 objeto por vez, ovo e bola se revezam e os 5 ovos levavam ~32 s mesmo sem errar.)
-const mult=()=>combo>=T.c3?3:combo>=T.c2?2:1; // x2 com 6 ovos seguidos, x3 com 12 (ajustavel)
+const mult=()=>(combo>=T.c3?3:combo>=T.c2?2:1)*(speed===2?2:1); // x2 com 6 ovos seguidos, x3 com 12 (ajustavel); 17/12: no 2X (tempo acelerado) tudo vale o dobro: X2, X4, X6
 function gain(n){pts+=n*mult();if(combo>maxCombo)maxCombo=combo;if(combo===T.c2||combo===T.c3){multT=70;sfx.record();}}
 const BALL_GAP=()=>Math.min(T.ballGap,FARM_GAP[farmerTier()])*60; // BOLA: cada nivel de sujeira tira 10% (6 s -> 3 s) // A: o fazendeiro nunca fica mais de 6 s sem jogar (fora da Chuva de Ovos)
 const RAIN_LEN=7*60; // Chuva de Ovos (7 s): so acontece quando a raposa ruge
@@ -2133,7 +2133,7 @@ pyrEl.addEventListener('pointerdown',e=>e.stopPropagation());
 
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0,speed=1;
-try{speed=DEBUG&&localStorage.getItem('eggsplash-speed')==='2'?2:1}catch(e){} // 2X so no modo de teste (fora dele, sempre o padrao)
+try{speed=localStorage.getItem('eggsplash-speed')==='2'?2:1}catch(e){} // 17/12: o 2X virou botao do jogo (antes so no modo de teste); lembra a escolha
 function loop(t){acc+=Math.min(100,t-last);last=t;if(speed===2&&state==='play')fastGame=true;while(acc>=1000/60){for(let i=0;i<speed;i++)update();acc-=1000/60;}render();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 
@@ -2239,7 +2239,7 @@ menuEl.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===menu
 let dbgTaps=0,dbgT=0;
 document.getElementById('menuhd').addEventListener('pointerdown',e=>{const n=performance.now();dbgTaps=n-dbgT<800?dbgTaps+1:1;dbgT=n; // 5 toques seguidos: modo de teste
   if(dbgTaps>=5&&!NATIVE){dbgTaps=0;DEBUG=!DEBUG;try{localStorage.setItem('eggsplash-debug',DEBUG?'1':'0')}catch(_){}
-    CFG=loadCfg();if(state!=='play'&&state!=='pause')T={...CFG};if(!DEBUG&&speed===2){speed=1;}syncCtrl();drawTuneBtn();drawSpd();
+    CFG=loadCfg();if(state!=='play'&&state!=='pause')T={...CFG};syncCtrl();drawTuneBtn();drawSpd();
     tone(DEBUG?1319:440,0,.08,'square',.05);menuInfo.textContent=DEBUG?'MODO DE TESTE LIGADO':'MODO DE TESTE DESLIGADO';renderMenu();}});
 document.getElementById('pause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
   if(pyrOpen()||tuneOpen())return;if(menuOpen())closeMenu(true);else openMenu();});
@@ -2264,7 +2264,7 @@ function SPD_SVG(fast){const t=fast?'2X':'1X';let r='';
   [...t].forEach((ch,n)=>GLYPH[ch].forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#')r+=`<rect x="${3+n*4+x}" y="${2+y}" width="1" height="1" fill="#1b1b1f"/>`;})));
   return '<svg viewBox="0 0 13 11" shape-rendering="crispEdges"><rect x="0" y="0" width="13" height="11" fill="#1b1b1f"/>'+
     `<rect x="1" y="1" width="11" height="7" fill="${fast?'#f4c430':'#ebe6dc'}"/><rect x="1" y="8" width="11" height="2" fill="${fast?'#b0821a':'#8a6670'}"/>`+r+'</svg>';}
-function drawSpd(){spdBtn.hidden=!DEBUG;spdBtn.innerHTML=SPD_SVG(speed===2);spdBtn.setAttribute('aria-label',tr(speed===2?'Velocidade normal':'Velocidade 2x'));spdBtn.setAttribute('aria-pressed',speed===2);}
+function drawSpd(){spdBtn.hidden=false;spdBtn.innerHTML=SPD_SVG(speed===2);spdBtn.setAttribute('aria-label',tr(speed===2?'Velocidade normal':'Velocidade 2x'));spdBtn.setAttribute('aria-pressed',speed===2);}
 function toggleSpeed(){unlockAudio();speed=speed===2?1:2;try{localStorage.setItem('eggsplash-speed',speed)}catch(e){}
   drawSpd();tone(speed===2?988:660,0,.05,'square',.04);if(speed===2)tone(1319,0,.05,'square',.04,.06);}
 spdBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleSpeed();});drawSpd();
