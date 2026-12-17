@@ -2381,7 +2381,19 @@ function fit(){
   Object.assign(cv.style,{position:'absolute',left:cx+'px',top:cy+'px',width:ow+'px',height:oh+'px',margin:'0'});
   Object.assign(hud.style,{position:'absolute',left:hx+'px',top:hy+'px',width:hw+'px',height:hh+'px',margin:'0'});
 }
-addEventListener('resize',fit);fit();setTimeout(fit,100);
+/* Revisao de 17/12 (iPhone Duo): abrir ou fechar o aparelho muda o tamanho da tela, mas no WKWebView o evento 'resize'
+   pode chegar antes do novo layout (o fit() media a tela antiga) ou nem chegar. Agora o fit() roda sempre que o #stage
+   muda de tamanho de verdade (ResizeObserver, depois do layout), em toda mudanca de viewport/orientacao e de novo
+   alguns instantes depois, para pegar a animacao de abrir/fechar. Juntado num quadro so (refit). */
+let refitRaf=0,refitT=[];
+function refit(){if(!refitRaf)refitRaf=requestAnimationFrame(()=>{refitRaf=0;fit();});
+  refitT.forEach(clearTimeout);refitT=[150,400,800].map(ms=>setTimeout(fit,ms));}
+addEventListener('resize',refit);addEventListener('orientationchange',refit);
+if(window.visualViewport)visualViewport.addEventListener('resize',refit);
+if(window.ResizeObserver){let lw=0,lh=0;new ResizeObserver(en=>{const r=en[0].contentRect;
+  if(Math.round(r.width)!==lw||Math.round(r.height)!==lh){lw=Math.round(r.width);lh=Math.round(r.height);refit();}}).observe(document.getElementById('stage'));}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit();});
+fit();setTimeout(fit,100);
 
 window.__egg={LOGO,FOX,get T(){return T},get rainEaten(){return rainEaten},get mouthKnown(){return mouthKnown},get speed(){return speed},get CFG(){return CFG},ptrDir,get pts(){return pts},get combo(){return combo},get lastNew(){return lastNew},get henSeen(){return henSeen},get frame(){return frame},doRoar,roarP,set roarEggs(v){roarEggs=v},get rainT(){return rainT},farmer,get hens(){return hens},get bird(){return bird},reset,update,render,fox,keys,get items(){return items},get puddles(){return puddles},
   set score(v){score=v},set lives(v){lives=v},get lives(){return lives},get state(){return state},get dirt(){return dirt},get stressT(){return stressT},FOME,get full(){return full},set full(v){full=v},get bellyOn(){return bellyOn},get bellyGlow(){return bellyGlow},get bellyLbl(){return bellyLbl},get weakT(){return weakT},get hf(){return hf},feed,get rev(){return [revN,revHit]},get lostLog(){return lostLog},get ballHits(){return ballHits},get maxCombo(){return maxCombo},
