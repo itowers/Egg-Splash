@@ -15,7 +15,7 @@ on:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: xcode-27   # imagem do GitHub com o Xcode 27: o SDK do iOS 27.1 faz o jogo ocupar a tela aberta do iPhone Duo (com o SDK 26 ficava num retangulo com faixas pretas) e atende a exigencia da Apple de abril/2027
     timeout-minutes: 45
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -32,7 +32,7 @@ jobs:
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable   # a Apple exige Xcode 26 ou mais novo
+          xcode-version: '27.1'   # o 27.1 e o primeiro com suporte completo ao iPhone Duo
 
       - uses: actions/setup-node@v4
         with:
