@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 2 # o GitHub tem poucos Macs com o Xcode 27: pedir muitos de uma vez cancela os que ficam na fila
       matrix: # cada grupo num Mac (ligar um iPhone novo no simulador leva ~6 min)
         include:
           - {nome: pequenos, lado: pe, iphones: '"iPhone SE (3rd generation)" "iPhone 13 mini"'}
