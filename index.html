@@ -58,6 +58,7 @@ button svg{display:block;width:100%;height:100%;pointer-events:none}
 #pause{width:36px;height:40px}
 #snd{width:40px;height:40px}
 #spd{width:48px;height:40px}
+#top button{position:relative}#top button::before{content:'';position:absolute;inset:-8px -6px} /* area de toque de pelo menos 48x56 (a Apple pede 44x44) */
 /* piramide de ovos (fim de jogo) */
 #pyr{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:rgba(27,27,31,.9);padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
@@ -94,6 +95,13 @@ button svg{display:block;width:100%;height:100%;pointer-events:none}
 #menu button.warn{background:#e8402f;color:#fff;box-shadow:inset 0 -4px 0 #8a1f14}
 #menu button[hidden]{display:none}
 #menu .info{text-align:center;color:#8a6670;min-height:14px}
+/* deitado, o MENU em uma coluna passava da altura da tela (cortava MENU e a linha de baixo): duas colunas */
+@media (orientation:landscape) and (max-height:500px){
+  #menu .box{max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:8px 12px 10px}
+  #menu .hd,#menu .main,#menu .info{grid-column:1/-1}
+  #menu .hd{font-size:16px;padding:0 0 4px}
+  #menu button{padding:9px 8px 11px}
+}
 /* menu AJUSTES (modo de teste) */
 #tune{position:fixed;inset:0;z-index:30;display:flex;align-items:stretch;justify-content:center;background:rgba(27,27,31,.9);
   padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px)}
@@ -181,10 +189,10 @@ en:{'COM FOME!':'HUNGRY!','SEM COMER, PERDE CORAÇÃO!':'NO FOOD = LOSE A HEART!
   'O FAZENDEIRO':'THE FARMER','ACERTOU!':'GOT YOU!','PONTOS ':'SCORE ','OVOS ':'EGGS ',' NA CHUVA':' IN THE RAIN','MAIOR COMBO ':'BEST COMBO ',
   'PLATINA':'PLATINUM','OURO':'GOLD','PRATA':'SILVER','BRONZE':'BRONZE','SEM MEDALHA':'NO MEDAL',' COM ':' AT ',' OVOS':' EGGS',' OVO':' EGG',
   'NOVO RECORDE!':'NEW BEST!','RECORDE ':'BEST ','TOQUE PARA JOGAR':'TAP TO PLAY','PIRÂMIDE':'PYRAMID','A RAPOSA COMEU':'THE FOX ATE',
-  ' VIROU PINTINHO':' BECAME A CHICK',' VIRARAM PINTINHO':' BECAME CHICKS',
+  ' VIROU PINTINHO':' BECAME A CHICK',' VIRARAM PINTINHOS':' BECAME CHICKS',
   'MENU':'MENU','CONTINUAR':'CONTINUE','FECHAR':'CLOSE','JOGO NOVO (DESISTIR)':'NEW GAME (QUIT)','JOGO NOVO':'NEW GAME','RESETAR RECORDE':'RESET BEST',
   'CONFIRMA? ZERA O RECORDE':'SURE? CLEARS YOUR BEST','SEM RECORDE':'NO BEST YET','RECORDE ZERADO':'BEST CLEARED','PLACAR GAME CENTER':'GAME CENTER LEADERBOARD',
-  'ENVIAR NÚMEROS':'SEND STATS','ENVIADO':'SENT','COPIADO':'COPIED','NÃO DEU PARA COPIAR':"COULDN'T COPY",'SEM COMPARTILHAR NESTE APARELHO':'NO SHARING ON THIS DEVICE',
+  'ENTRE NO GAME CENTER NOS AJUSTES DO IPHONE':'SIGN IN TO GAME CENTER IN IPHONE SETTINGS','ENVIAR NÚMEROS':'SEND STATS','ENVIADO':'SENT','COPIADO':'COPIED','NÃO DEU PARA COPIAR':"COULDN'T COPY",'SEM COMPARTILHAR NESTE APARELHO':'NO SHARING ON THIS DEVICE',
   'SALVAR':'SAVE','VOLTAR':'BACK','Pirâmide de ovos':'Egg pyramid','Esquerda':'Left','Direita':'Right','Rugir':'Roar','Abrir a boca':'Open mouth',
   'Ligar som':'Sound on','Desligar som':'Sound off','Velocidade normal':'Normal speed','Velocidade 2x':'2x speed','ESPAÇO':'SPACE','ovos':'eggs'},
 es:{'COM FOME!':'¡CON HAMBRE!','SEM COMER, PERDE CORAÇÃO!':'¡SIN COMER PIERDES VIDA!','CHÃO ESCORREGADIO!':'¡PISO RESBALOSO!','PASSE 5X PARA LIMPAR':'PASA 5X PARA LIMPIAR',
@@ -195,10 +203,10 @@ es:{'COM FOME!':'¡CON HAMBRE!','SEM COMER, PERDE CORAÇÃO!':'¡SIN COMER PIERD
   'O FAZENDEIRO':'EL GRANJERO','ACERTOU!':'¡TE DIO!','PONTOS ':'PUNTOS ','OVOS ':'HUEVOS ',' NA CHUVA':' EN LLUVIA','MAIOR COMBO ':'MEJOR COMBO ',
   'PLATINA':'PLATINO','OURO':'ORO','PRATA':'PLATA','BRONZE':'BRONCE','SEM MEDALHA':'SIN MEDALLA',' COM ':' CON ',' OVOS':' HUEVOS',' OVO':' HUEVO',
   'NOVO RECORDE!':'¡NUEVO RÉCORD!','RECORDE ':'RÉCORD ','TOQUE PARA JOGAR':'TOCA PARA JUGAR','PIRÂMIDE':'PIRÁMIDE','A RAPOSA COMEU':'EL ZORRO COMIÓ',
-  ' VIROU PINTINHO':' POLLITO',' VIRARAM PINTINHO':' POLLITOS',
+  ' VIROU PINTINHO':' POLLITO',' VIRARAM PINTINHOS':' POLLITOS',
   'MENU':'MENÚ','CONTINUAR':'CONTINUAR','FECHAR':'CERRAR','JOGO NOVO (DESISTIR)':'JUEGO NUEVO (RENDIRSE)','JOGO NOVO':'JUEGO NUEVO','RESETAR RECORDE':'BORRAR RÉCORD',
   'CONFIRMA? ZERA O RECORDE':'¿SEGURO? BORRA EL RÉCORD','SEM RECORDE':'SIN RÉCORD','RECORDE ZERADO':'RÉCORD BORRADO','PLACAR GAME CENTER':'CLASIFICACIÓN GAME CENTER',
-  'ENVIAR NÚMEROS':'ENVIAR DATOS','ENVIADO':'ENVIADO','COPIADO':'COPIADO','NÃO DEU PARA COPIAR':'NO SE PUDO COPIAR','SEM COMPARTILHAR NESTE APARELHO':'NO SE PUEDE COMPARTIR AQUÍ',
+  'ENTRE NO GAME CENTER NOS AJUSTES DO IPHONE':'ENTRA EN GAME CENTER EN LOS AJUSTES DEL IPHONE','ENVIAR NÚMEROS':'ENVIAR DATOS','ENVIADO':'ENVIADO','COPIADO':'COPIADO','NÃO DEU PARA COPIAR':'NO SE PUDO COPIAR','SEM COMPARTILHAR NESTE APARELHO':'NO SE PUEDE COMPARTIR AQUÍ',
   'SALVAR':'GUARDAR','VOLTAR':'VOLVER','Pirâmide de ovos':'Pirámide de huevos','Esquerda':'Izquierda','Direita':'Derecha','Rugir':'Rugir','Abrir a boca':'Abrir la boca',
   'Ligar som':'Activar sonido','Desligar som':'Silenciar','Velocidade normal':'Velocidad normal','Velocidade 2x':'Velocidad 2x','ESPAÇO':'ESPACIO','ovos':'huevos'}};
 const LANG_NAME={en:'LANGUAGE: ENGLISH',pt:'IDIOMA: PORTUGUÊS',es:'IDIOMA: ESPAÑOL'};
@@ -646,7 +654,8 @@ function text(s,x,y,sc=1,col=PAL.k,align='center',sh=null){
   const ctx=TX||cv.getContext('2d');
   s=String(tr(String(s))).toUpperCase();
   const tw=textW(s,sc);
-  const sx=(align==='center'?Math.round(x-tw/2):align==='right'?x-tw:x)-sc; // -sc: a letra tem 1 px de folga a esquerda
+  let sx=(align==='center'?Math.round(x-tw/2):align==='right'?x-tw:x)-sc; // -sc: a letra tem 1 px de folga a esquerda
+  if(!TX&&align==='center'&&tw<=W-2)sx=Math.max(1-sc,Math.min(W-1-tw,sx)); // avisos que seguem a raposa ou um objeto (DESVIE!, FOME, RAAAR!) nao sao cortados na borda da tela
   const draw=(ox,oy,c,shadow)=>{ctx.fillStyle=c;let px=sx;
     for(const ch of s){const g=SILK[ch];if(!g){px+=4*sc;continue;}
       if(g[3])g[3].split(',').forEach((r,j)=>{if(shadow&&g[2]+j<0)return;
@@ -1062,8 +1071,11 @@ if(NATIVE){const hp=nplug('Haptics');if(hp)for(const k in HAPTIC){const f=sfx[k]
 const GC=nplug('GameCenter');
 function gcSignIn(){if(GC)try{GC.signIn().catch(()=>{})}catch(e){}}
 function gcSubmit(score){if(GC&&score>0)try{GC.submitScore({score:Math.floor(score)}).catch(()=>{})}catch(e){}}
-function gcShow(){if(GC)try{GC.showLeaderboard().catch(()=>{})}catch(e){}}
-gcSignIn();
+// PLACAR: sem login no Game Center o iOS nao abre nada; entao o MENU explica o que fazer (antes o botao parecia quebrado)
+function gcShow(){if(!GC)return;const no=()=>{menuInfo.textContent=tr('ENTRE NO GAME CENTER NOS AJUSTES DO IPHONE');};
+  try{gcSubmit(best);GC.showLeaderboard().then(r=>{if(!r||!r.shown)no();},no);}catch(e){no();}}
+// login feito (evento do SceneDelegate): manda o recorde que ja estava no aparelho, feito antes do login ou sem internet
+addEventListener('gameCenterReady',()=>gcSubmit(best));
 
 /* ---------- state ---------- */
 /* ---------- ajustes de teste (menu AJUSTES, so no modo de teste) ----------
@@ -1206,7 +1218,7 @@ let eaten=[],hatched=0; // ovos que a raposa comeu (-1 = ovo normal, -2 = dourad
 const bestKey=()=>'eggsplash-pts-b'; // recorde do BOLA (em pontos)
 function loadBest(){try{best=+localStorage.getItem(bestKey())||0}catch(e){best=0}}
 try{mouthKnown=localStorage.getItem('eggsplash-boca')==='1'||+localStorage.getItem('eggsplash-pts')>0||+localStorage.getItem('eggsplash-best')>0}catch(e){}
-loadBest(); // quem ja jogou antes ja sabe abrir a boca
+loadBest();gcSignIn(); // quem ja jogou antes ja sabe abrir a boca
 const FAT_T=60; // depois de comer, a raposa fica gordinha por 1 s
 // comer um ovo: o ovo entra na boca (6), a raposa morde e o pedaco de cima pula (2),
 // o pedaco cai na boca (3) e ela mastiga mostrando os dentes (o resto)
@@ -1404,7 +1416,8 @@ function doRoar(){
 }
 function burst(x,y,n,colors,spd=1.5,up=1.5){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*spd*2,vy:-Math.random()*up-.3,
   life:25+Math.random()*20,c:colors[i%colors.length]});}
-function gameOver(){items=items.filter(i=>i.type!=='ball');state='over';quake=0;overT=0;saveGame();gcSubmit(pts);if(pts>best){best=pts;newBest=true;try{localStorage.setItem(bestKey(),best)}catch(e){}}sfx.over();if(newBest)sfx.record();}
+function keepBest(){gcSubmit(pts);if(pts>best){best=pts;newBest=true;try{localStorage.setItem(bestKey(),best)}catch(e){}}} // tambem ao desistir no MENU: o recorde feito nao se perde
+function gameOver(){items=items.filter(i=>i.type!=='ball');state='over';quake=0;overT=0;saveGame();keepBest();sfx.over();if(newBest)sfx.record();}
 
 function breakEgg(it){
   it.dead=true;const cx=it.x+4;
@@ -2095,7 +2108,7 @@ function drawPyramid(list,chicks){
   TX=g;const say=(t,x,y,sc,col)=>text(t,x,y,sc,col,'center',PAL.k);
   say('A RAPOSA COMEU',PW/2,8,1,PAL.t);
   {const t=n+tr(n===1?' OVO':' OVOS');say(t,PW/2,18,textW(t,3)<=PW-8?3:2,PAL.y);} // numero grande nao cabe em 3x
-  if(nc)say('+'+chicks+tr(chicks===1?' VIROU PINTINHO':' VIRARAM PINTINHO'),PW/2,PH-FOOT+14,1,PAL.t);
+  if(nc)say('+'+chicks+tr(chicks===1?' VIROU PINTINHO':' VIRARAM PINTINHOS'),PW/2,PH-FOOT+14,1,PAL.t);
   say('EGG SPLASH',PW/2,PH-11,1,PAL.w);
   TX=null;
   // versao grande para exportar (pixels inteiros, ~1080 px de largura)
@@ -2218,7 +2231,7 @@ function clearBest(){try{['eggsplash-pts','eggsplash-pts-c','eggsplash-pts-b','e
 function armed(id){const n=performance.now();if(menuArm===id&&n-menuArmT<4000){menuArm=null;return true;}menuArm=id;menuArmT=n;renderMenu();tone(440,0,.05,'square',.04);return false;}
 const mb=(id,f)=>document.getElementById(id).addEventListener('click',e=>{e.stopPropagation();unlockAudio();f();});
 mb('mcont',()=>closeMenu(true));
-mb('mnew',()=>{closeMenu(false);reset();});
+mb('mnew',()=>{if(state==='play'||state==='pause')keepBest();closeMenu(false);reset();});
 mb('mbest',()=>{if(!armed('mbest'))return;clearBest();if(state!=='play'&&state!=='pause')toTitle();menuInfo.textContent=tr('RECORDE ZERADO');renderMenu();tone(880,0,.06,'square',.05);});
 mb('mfirst',()=>{if(!armed('mfirst'))return;clearBest();
   try{['eggsplash-boca','eggsplash-visto'].forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -2233,7 +2246,7 @@ mb('mstats',()=>{let log='[]';try{log=localStorage.getItem('eggsplash-log')||'[]
   if(navigator.share){navigator.share({text:resumo,title:'Egg Splash'}).then(()=>done('ENVIADO'),()=>{});return;}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(resumo+'\n'+log).then(()=>done('COPIADO'),()=>done('NÃO DEU PARA COPIAR'));return;}
   done('SEM COMPARTILHAR NESTE APARELHO');});
-mb('mgc',()=>{closeMenu(true);gcShow();});
+mb('mgc',gcShow); // o MENU fica aberto (jogo pausado) por tras do placar; antes a partida continuava escondida
 mb('mlang',()=>{LANG=LANGS[(LANGS.indexOf(LANG)+1)%LANGS.length];try{localStorage.setItem('eggsplash-lang',LANG)}catch(e){}applyLang();renderMenu();openMenuInfo();tone(880,0,.05,'square',.04);});
 menuEl.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===menuEl)closeMenu(true);}); // tocar fora da caixa = continuar
 let dbgTaps=0,dbgT=0;
@@ -2275,8 +2288,11 @@ addEventListener('contextmenu',e=>{if(!pyrOpen())e.preventDefault();}); // na pi
 // A piramide fica de fora para os botoes dela e o "segurar para salvar a imagem" continuarem funcionando.
 ['controls','top','stage'].forEach(id=>document.getElementById(id).addEventListener('touchstart',e=>{if(!pyrOpen()&&e.cancelable)e.preventDefault();},{passive:false}));
 addEventListener('selectstart',e=>{if(!pyrOpen())e.preventDefault();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')state='pause';});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;ptrs.clear();if(typeof arrowHeld!=='undefined')arrowHeld.clear();});
+function letGo(){for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;ptrs.clear();arrowHeld.clear();syncArrows();document.getElementById('bm').classList.remove('on');} // solta tudo, inclusive o desenho do botao apertado
+function autoPause(){if(state==='play')state='pause';letGo();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();});
+addEventListener('appInactive',autoPause); // app iOS (SceneDelegate): Central de Controle, notificacoes, ligacao, Siri, login do Game Center. Nesses casos o visibilitychange nao dispara e a raposa morria sozinha
+addEventListener('blur',letGo);
 
 /* ---------- controles por toque na tela (ajustes: arrastar / lados) ---------- */
 const isUI=t=>t&&t.closest&&t.closest('button,#tune,#pyr,#menu');
@@ -2354,7 +2370,7 @@ function fit(){
   else ctl.style.width=stg.getBoundingClientRect().width+'px'; /* retrato: a fileira de botoes ocupa a largura toda da tela: setas
      coladas na borda esquerda (movimento) e rugido + boca na borda direita (acao), onde o polegar alcanca sem esticar */
   const st=stg.getBoundingClientRect(),px=Math.round,B=6,GAP=6; // tudo em px CSS inteiros = pixels inteiros do aparelho em qualquer iPhone
-  let aw=st.width-4,ah=st.height-34,side=null; // retrato: a moldura encosta nas bordas para o jogo ficar o maior possivel
+  let aw=st.width-4,ah=st.height-14,side=null; // retrato (27/12: 34 -> 14, so o espaco da sombra): a moldura encosta nas bordas para o jogo ficar o maior possivel
   if(land){
     /* o jogo fica entre as colunas de botoes. Mede onde os botoes realmente estao (setas e pausa a esquerda;
        boca, RUGIR e botoes do topo a direita) para a moldura nunca encostar neles (iPhone Duo fechado, 1,45:1, encostava) */
@@ -2370,13 +2386,21 @@ function fit(){
   if(side){const s2=Math.max(1,Math.min((aw-12)/W,(st.height-2*GAP)/H));
     const cw=W*s2,left=(st.width-cw)/2,avail=left-10-side.pr; // espaco entre a pausa e a moldura
     if(avail>=110&&avail>=cw*.5&&s2>sTop){s=s2;hudSide=Math.min(avail,cw);}} // HUD do lado so se ficar com pelo menos metade da largura do jogo (no Duo aberto ficava minusculo: entao vai para cima)
+  /* 27/12: telas baixas (iPhone SE, 8 Plus, Duo fechado): o jogo ficava com 60-80% da largura e muito azul sobrando. Quando a
+     altura e o limite, coracoes e pontos sobem para a barra do topo, entre a pausa e o 1X, e o jogo ocupa o lugar deles. */
+  let topW=0,topM=0;
+  if(!land&&W*s<st.width*.9){const p=document.getElementById('pause').getBoundingClientRect(),q=document.querySelector('#top .right').getBoundingClientRect(),
+      free=q.left-p.right-24,s3=Math.max(1,Math.min((aw-12)/W,(st.height-14-12)/H));
+    if(free>=160&&s3>s){s=s3;topW=Math.floor(Math.min(free,W*s-12,300));topM=(p.top+p.bottom)/2-st.top;}}
   // conteudo do jogo com largura 3u e altura 4u px (proporcao 144x192 exata; o * usa border-box, entao a moldura soma 2B)
   const u=Math.max(1,Math.floor((W*s-2*B)/3)),ow=3*u+2*B,oh=4*u+2*B;
-  const hw=hudSide?Math.floor(hudSide):ow,hh=Math.round(hw*HH/W); // o HUD fica alinhado com a moldura por fora, como antes
+  const hw=hudSide?Math.floor(hudSide):topW||ow,hh=Math.round(hw*HH/W); // o HUD fica alinhado com a moldura por fora, como antes
   let cx,cy,hx,hy;
   cx=px((st.width-ow)/2);
   if(hudSide){cy=px((st.height-oh)/2);hx=cx-10-hw;hy=cy;} // HUD na coluna da esquerda, alinhado com o topo da moldura
   else if(land){hy=px((st.height-hh-GAP-oh)/2);hx=cx;cy=hy+hh+GAP;} // paisagem estreita: HUD em cima, tudo centrado
+  else if(topW){const p=document.getElementById('pause').getBoundingClientRect(),q=document.querySelector('#top .right').getBoundingClientRect();
+    hy=px(topM-hh/2);hx=px((p.right+q.left-hw)/2-st.left);cy=GAP;} // HUD na barra do topo
   else{hy=0;hx=cx;cy=hh+GAP;} // retrato: encosta na barra do topo; a folga fica acima dos botoes
   Object.assign(cv.style,{position:'absolute',left:cx+'px',top:cy+'px',width:ow+'px',height:oh+'px',margin:'0'});
   Object.assign(hud.style,{position:'absolute',left:hx+'px',top:hy+'px',width:hw+'px',height:hh+'px',margin:'0'});

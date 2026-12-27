@@ -19,7 +19,7 @@ App Store Connect → **Apps → + → Novo app**:
 |---|---|
 | Plataforma | iOS |
 | Nome | Egg Splash (se estiver em uso: **Egg Splash: Raposa Faminta**) |
-| Idioma principal | Português (Brasil) |
+| Idioma principal | Inglês (EUA) |
 | ID do pacote (Bundle ID) | `com.igortorres.eggsplash` (se não aparecer na lista, crie em developer.apple.com → Identifiers → +, com **Game Center** marcado) |
 | SKU | `eggsplash` |
 | Acesso | Acesso total |
@@ -63,41 +63,43 @@ Cada execução usa o número da execução do GitHub como número do build. Par
 - **Nome:** Egg Splash
 - **Subtítulo (30):** Uma raposa faminta no celeiro
 - **Texto promocional (170):** Coma os ovos, fuja das bolinhas do fazendeiro e solte o grito para a Chuva de Ovos. Um arcade 8-bit rápido, para jogar em um minuto ou numa hora.
-- **Palavras-chave (100):** raposa,ovo,ovos,arcade,8 bit,pixel,retro,celeiro,fazenda,galinha,casual,reflexo,desviar,recorde
+- **Palavras-chave (100):** arcade,8bit,pixel,retro,fazenda,galinha,casual,reflexo,desviar,pegar,offline,recorde,animal,fofo,ovo (a Apple já indexa nome e subtítulo: não repetir raposa, celeiro, egg)
 - **Descrição:**
 
 > Uma raposa com fome entrou no celeiro. Lá em cima, as galinhas botam ovos e o fazendeiro, morrendo de medo, joga bolinhas de tênis para espantá-la.
 >
-> • Abra a boca na hora certa para comer os ovos que caem.
+> • Segure o botão da boca para comer os ovos que caem.
 > • Desvie das bolinhas: cinco boladas e acabou.
 > • Não deixe a barriga esvaziar: com fome a raposa fica lenta e perde corações.
 > • Ovo no chão vira poça escorregadia. Passe por cima para limpar.
 > • Comeu bastante? Solte o grito: as galinhas voam e começa a Chuva de Ovos, com chance de recuperar corações.
 > • Ovo dourado deixa a raposa gigante. Ovo podre... dá para comer, mas ela passa mal.
+> • Tem coragem? Toque em 2X: o dobro da velocidade e o dobro dos pontos.
 >
-> Cada galinha nova no poleiro é um nível, e o jogo vai ficando mais rápido. Faça combos para multiplicar os pontos, ganhe medalhas e dispute o recorde no Game Center.
+> Cada galinha nova no poleiro é um nível, e o jogo vai ficando mais rápido. Faça combos para multiplicar os pontos, ganhe medalhas, salve a foto da sua pirâmide de ovos e dispute o recorde no Game Center.
 >
-> Pixel art, som 8-bit, vibração, funciona sem internet. Sem anúncios e sem compras.
+> Pixel art, som 8-bit e vibração. Funciona sem internet, e a sua música continua tocando. Em português, inglês e espanhol. Sem anúncios e sem compras.
 
-### English (opcional: adicione o idioma Inglês (EUA) na página do app)
+### English (idioma principal da página)
 - **Name:** Egg Splash
 - **Subtitle:** A hungry fox in the barn
 - **Promotional text:** Eat the eggs, dodge the farmer's tennis balls and roar for an Egg Rain. A fast 8-bit arcade game you can play for a minute or an hour.
-- **Keywords:** fox,egg,eggs,arcade,8 bit,pixel,retro,barn,farm,chicken,casual,reflex,dodge,high score
+- **Keywords:** arcade,8bit,pixel,retro,farm,chicken,hen,casual,reflex,dodge,catch,offline,score,animal,cute,endless
 - **Description:**
 
 > A hungry fox sneaked into the barn. Up in the loft, the hens are laying eggs, and the farmer, scared stiff, throws tennis balls to chase it away.
 >
-> • Open your mouth at the right moment to eat the falling eggs.
+> • Hold the mouth button to eat the falling eggs.
 > • Dodge the balls: five hits and it's over.
 > • Keep your belly full: a hungry fox slows down and loses hearts.
 > • Eggs on the floor turn into slippery puddles. Run over them to clean up.
 > • Ate enough? Roar! The hens fly off, the Egg Rain begins, and lost hearts may fall back.
 > • Golden eggs make the fox giant. Rotten eggs... you can eat them, but it won't feel great.
+> • Feeling brave? Tap 2X: twice the speed, double the points.
 >
-> Every new hen on the perch is a new level, and the game keeps speeding up. Chain combos to multiply your score, earn medals and chase the Game Center leaderboard.
+> Every new hen on the perch is a new level, and the game keeps speeding up. Chain combos to multiply your score, earn medals, save a picture of your egg pyramid and chase the Game Center leaderboard.
 >
-> Pixel art, 8-bit sound, haptics, plays offline. No ads, no purchases.
+> Pixel art, 8-bit sound and haptics. Plays offline, and your own music keeps playing. In English, Portuguese and Spanish. No ads, no purchases.
 
 ### Outros campos
 | Campo | Valor |
@@ -107,7 +109,7 @@ Cada execução usa o número da execução do GitHub como número do build. Par
 | URL de suporte | https://github.com/itowers/egg-splash/issues |
 | URL da política de privacidade | https://itowers.github.io/egg-splash/privacidade.html (confira se abre depois do merge) |
 | Direitos autorais | 2026 Igor Torres |
-| Screenshots (iPhone 6,3", aceito pela Apple) | `store/screenshots/` (1206 × 2622, em inglês, geradas por `tools/screenshots.py`), na ordem dos números |
+| Screenshots | `store/screenshots/<idioma>/` (6,3", 1206 × 2622, obrigatório) e `<idioma>-duo/` (iPhone Duo aberto, 2007 × 2853; obrigatório a partir de abril/2027), em en-US e pt-BR, geradas por `tools/screenshots.py`, na ordem dos números |
 | Notas para a revisão | "Jogo arcade offline feito em HTML5/Canvas dentro do app. Recursos nativos: vibração (Core Haptics), placar do Game Center e compartilhar do iOS. Não precisa de login." |
 
 ## 4. Questionários da Apple
@@ -126,11 +128,16 @@ A Apple calcula a classificação; deve sair 4+ (no máximo 9+).
 Já respondido no app (`ITSAppUsesNonExemptEncryption = NO`).
 
 ## 5. Enviar para revisão
-Na página da versão 1.0: selecione o build do TestFlight, confira os campos acima e toque em **Adicionar para revisão → Enviar**. A revisão costuma levar 1–3 dias.
+1. Na página da versão 1.0, selecione o build do TestFlight e toque em **Adicionar para revisão**.
+2. **O placar do Game Center vai separado:** Game Center → Pontos → **Adicionar para revisão** (tem que ir no mesmo envio; sem isso o app é aprovado e o placar não aparece).
+3. Em **Revisão de apps**, confira que o rascunho tem os 2 itens (versão 1.0 e placar Pontos) e toque em **Enviar**. A revisão costuma levar 1–3 dias.
 
 **Se vier a recusa 4.2 (funcionalidade mínima):** responda no Resolution Center explicando que é um jogo completo, offline, com vibração e Game Center, e mande um vídeo curto jogando. Se não bastar, os próximos passos são widgets/ícone alternativo ou controle por gamepad.
 
 ---
+
+## Testar em vários iPhones sem aparelho
+GitHub → **Actions → iOS → simuladores → Run workflow**: compila o app e abre em 7 iPhones (SE ao Pro Max e Duo), em pé e deitado, com prints nos artefatos `simuladores-*`. Também roda sozinho em branches `revisao-*`.
 
 ## Desenvolver no Mac (opcional)
 ```

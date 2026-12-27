@@ -1,0 +1,62 @@
+# Compila o app e abre em varios iPhones no simulador, com prints (tela inicial, jogo e volta depois de sair do app).
+# Nao assina, nao usa secrets e nao manda nada para a Apple. Prints: artefato "simuladores" da execucao.
+name: iOS → simuladores
+on:
+  workflow_dispatch:
+  push:
+    branches: ['revisao-*']
+    paths: ['index.html', 'ios/**', 'tools/simuladores/**', '.github/workflows/ios-simuladores.yml']
+permissions:
+  contents: read
+jobs:
+  simuladores:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2 # o GitHub tem poucos Macs com o Xcode 27: pedir muitos de uma vez cancela os que ficam na fila
+      matrix: # cada grupo num Mac (ligar um iPhone novo no simulador leva ~6 min)
+        include:
+          - {nome: pequenos, lado: pe, iphones: '"iPhone SE (3rd generation)" "iPhone 13 mini"'}
+          - {nome: grandes, lado: pe, iphones: '"iPhone 17 Pro Max" "iPhone Air"'}
+          - {nome: novos, lado: pe, iphones: '"iPhone 18 Pro" "iPhone Duo"'}
+          - {nome: deitados, lado: deitado, iphones: '"iPhone SE (3rd generation)" "iPhone 17 Pro"'}
+          - {nome: duo-deitado, lado: deitado, iphones: '"iPhone Duo"'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '27.1'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Aparelhos disponiveis
+        run: xcrun simctl list runtimes; xcrun simctl list devicetypes | grep iPhone; xcrun simctl list devices available | grep -i iphone
+      - name: Copiar o jogo com o teste automatico
+        run: |
+          npm ci
+          npm run build
+          (echo '<script>'; cat tools/simuladores/teste.js; echo '</script>') >> www/index.html
+          npx cap sync ios
+      - name: Deitado (so no teste)
+        if: matrix.lado == 'deitado'
+        run: /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" -c "Add :UISupportedInterfaceOrientations array" -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeRight" ios/App/App/Info.plist
+      - name: Compilar para o simulador
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/b" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/b.log" 2>&1 \
+            || { grep -E "error:" "$RUNNER_TEMP/b.log" | head -40; tail -30 "$RUNNER_TEMP/b.log"; exit 1; }
+          grep "warning:" "$RUNNER_TEMP/b.log" | grep "/ios/App/App/" | sort -u | head -20 || true
+      - name: Rodar
+        run: tools/simuladores/rodar.sh "$RUNNER_TEMP/b/Build/Products/Release-iphonesimulator/App.app" "$RUNNER_TEMP/prints" "${{ matrix.lado == 'deitado' && '-deitado' || '' }}" ${{ matrix.iphones }}
+      - name: Prints pequenos no log (base64)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/prints" 2>/dev/null || exit 0
+          for f in *.png; do sips -s format jpeg -s formatOptions 45 -Z 900 "$f" --out /tmp/p.jpg >/dev/null; echo "PRINT $f"; base64 -b 4000 -i /tmp/p.jpg; echo "FIM"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simuladores-${{ matrix.nome }}
+          path: ${{ runner.temp }}/prints
