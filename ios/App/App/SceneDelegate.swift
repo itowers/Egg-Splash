@@ -60,7 +60,7 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
     static let leaderboardID = "eggsplash.pontos"
 
     @objc func signIn(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
             GKLocalPlayer.local.authenticateHandler = { [weak self] loginVC, _ in
                 if let loginVC = loginVC {
                     self?.bridge?.triggerWindowJSEvent(eventName: "appInactive") // pausa a partida atrás da tela de login
