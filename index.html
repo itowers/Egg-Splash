@@ -1775,7 +1775,23 @@ function drawFox(x,stun,mouth,chew,legs,face,inv){
   }
 }
 // HUD (fora da tela do jogo): cascas | nivel + barra do rugido (ou tempo da chuva) | pontos
+/* HUD empilhado (27/12, pedido do Igor): no iPhone Duo fechado sobra uma faixa de 84 pt a direita (camera). Coracoes, pontos e
+   combo vao para la, um embaixo do outro, no mesmo tamanho de pixel do jogo. Deitado, o mesmo na coluna da esquerda. O fit() liga e desliga. */
+let hudStack=false;const SW=50,SH=43;
+function setHudStack(on){if(on===hudStack)return;hudStack=on;hud.width=on?SW:W;hud.height=on?SH:HH;hc.imageSmoothingEnabled=false;}
+function drawHudStack(){
+  hc.clearRect(0,0,SW,SH);TX=hc;
+  for(let i=0;i<MAXL();i++){const lost=i<MAXL()-lives,t=frame%54,beat=ANIM&&!lost&&lives===1&&state==='play'&&(t<5||t>=9&&t<13);
+    if(beat)hc.drawImage(HEART_PULSE,2+i*9,0);else hc.drawImage(lost?HEART0:HEART,3+i*9,1);}
+  if(fox.big){const f=fox.big/BIG_T;hc.fillStyle=PAL.k;hc.fillRect(2,10,46,4);hc.fillStyle=fox.big<BIG_WARN&&frame%10<5?PAL.t:PAL.y;hc.fillRect(3,11,Math.ceil(44*f),2);}
+  const sc=textW(pts,2)<=SW-2?2:1,tw=textW(pts,sc),pile=tw+11<=SW-2,x0=Math.round((SW-tw-(pile?11:0))/2),y=MA.pop>4?16:17;
+  if(pile)hc.drawImage(PILE,x0,19);
+  text(pts,x0+(pile?11:0)+sc,y,sc,MA.pop>0?PAL.y:PAL.t,'left',PAL.k);
+  const m=mult();if(m>1)text('X'+m,SW/2,31,2,m>2?PAL.o:PAL.y,'center',PAL.k);
+  TX=null;
+}
 function drawHud(){
+  if(hudStack)return drawHudStack();
   hc.clearRect(0,0,W,HH);TX=hc;
   // cascas: da esquerda para a direita, as quebradas primeiro
   for(let i=0;i<MAXL();i++){const lost=i<MAXL()-lives,why=losses[i];
@@ -2005,7 +2021,7 @@ function render(){
     drawFox(W/2-8,false,Math.floor(frame/45)%2===1,0,0,1,false);
     if(STATS){ctx.fillStyle='rgba(27,27,31,.9)';ctx.fillRect(4,150,W-8,40);
       statsLines().forEach((l,i)=>text(l,W/2,152+i*6,1,PAL.t));}
-    hc.clearRect(0,0,W,HH);
+    hc.clearRect(0,0,hud.width,hud.height);
     return;
   }
   drawHud();
@@ -2367,7 +2383,9 @@ function fit(){
   const ctl=document.getElementById('controls'),dp=document.querySelector('.dpad'),stg=document.getElementById('stage');
   const land=matchMedia('(orientation:landscape) and (min-aspect-ratio:1/1)').matches;
   if(land)ctl.style.width=''; // paisagem: controles absolutos nos cantos (CSS)
-  else ctl.style.width=stg.getBoundingClientRect().width+'px'; /* retrato: a fileira de botoes ocupa a largura toda da tela: setas
+  const appCs=getComputedStyle(document.getElementById('app')),padR=land?0:parseFloat(appCs.paddingRight)||0,strip=padR>=60; // strip: faixa da camera na lateral (Duo fechado)
+  ctl.style.alignSelf=strip?'flex-start':'';ctl.style.maxWidth=strip?'none':'';
+  if(!land)ctl.style.width=stg.getBoundingClientRect().width+(strip?padR:0)+'px'; /* retrato: a fileira de botoes ocupa a largura toda da tela: setas
      coladas na borda esquerda (movimento) e rugido + boca na borda direita (acao), onde o polegar alcanca sem esticar */
   const st=stg.getBoundingClientRect(),px=Math.round,B=6,GAP=6; // tudo em px CSS inteiros = pixels inteiros do aparelho em qualquer iPhone
   let aw=st.width-4,ah=st.height-14,side=null; // retrato (27/12: 34 -> 14, so o espaco da sombra): a moldura encosta nas bordas para o jogo ficar o maior possivel
@@ -2386,19 +2404,25 @@ function fit(){
   if(side){const s2=Math.max(1,Math.min((aw-12)/W,(st.height-2*GAP)/H));
     const cw=W*s2,left=(st.width-cw)/2,avail=left-10-side.pr; // espaco entre a pausa e a moldura
     if(avail>=110&&avail>=cw*.5&&s2>sTop){s=s2;hudSide=Math.min(avail,cw);}} // HUD do lado so se ficar com pelo menos metade da largura do jogo (no Duo aberto ficava minusculo: entao vai para cima)
-  /* 27/12: telas baixas (iPhone SE, 8 Plus, Duo fechado): o jogo ficava com 60-80% da largura e muito azul sobrando. Quando a
-     altura e o limite, coracoes e pontos sobem para a barra do topo, entre a pausa e o 1X, e o jogo ocupa o lugar deles. */
+  /* 27/12: telas em que a altura e o limite. Os coracoes e os pontos nunca ficam menores que num iPhone comum:
+     - Duo fechado: HUD empilhado na faixa da camera (strip) e o jogo usa a altura toda;
+     - Duo aberto: a barra do topo tem espaco para o HUD em tamanho normal, entre a pausa e o 1X;
+     - SE e 8 Plus: nao ha espaco sobrando, o HUD fica na faixa dele, em cima do jogo. */
   let topW=0,topM=0;
-  if(!land&&W*s<st.width*.9){const p=document.getElementById('pause').getBoundingClientRect(),q=document.querySelector('#top .right').getBoundingClientRect(),
+  if(strip)s=Math.max(1,Math.min((st.width-10)/W,(st.height-14-12)/H));
+  else if(!land&&W*s<st.width*.9){const p=document.getElementById('pause').getBoundingClientRect(),q=document.querySelector('#top .right').getBoundingClientRect(),
       free=q.left-p.right-24,s3=Math.max(1,Math.min((aw-12)/W,(st.height-14-12)/H));
-    if(free>=160&&s3>s){s=s3;topW=Math.floor(Math.min(free,W*s-12,300));topM=(p.top+p.bottom)/2-st.top;}}
+    if(free>=300&&s3>s){s=s3;topW=Math.floor(Math.min(free,W*s-12,360));topM=(p.top+p.bottom)/2-st.top;}}
+  setHudStack(strip||!!hudSide); // deitado, na coluna da esquerda: tambem empilhado (na faixa larga ficava com menos da metade do tamanho)
   // conteudo do jogo com largura 3u e altura 4u px (proporcao 144x192 exata; o * usa border-box, entao a moldura soma 2B)
   const u=Math.max(1,Math.floor((W*s-2*B)/3)),ow=3*u+2*B,oh=4*u+2*B;
-  const hw=hudSide?Math.floor(hudSide):topW||ow,hh=Math.round(hw*HH/W); // o HUD fica alinhado com a moldura por fora, como antes
+  const freeR=st.width+padR-8-(6+ow+6),hw=Math.floor(hudStack?Math.min(strip?freeR-8:hudSide,SW*u*3/W):topW||ow),hh=Math.round(hw*(hudStack?SH/SW:HH/W)); // o HUD fica alinhado com a moldura por fora, como antes
   let cx,cy,hx,hy;
   cx=px((st.width-ow)/2);
   if(hudSide){cy=px((st.height-oh)/2);hx=cx-10-hw;hy=cy;} // HUD na coluna da esquerda, alinhado com o topo da moldura
   else if(land){hy=px((st.height-hh-GAP-oh)/2);hx=cx;cy=hy+hh+GAP;} // paisagem estreita: HUD em cima, tudo centrado
+  else if(strip){ // jogo encostado a esquerda; o HUD no meio da faixa que sobra, abaixo da camera
+    cx=6;cy=GAP;hx=px(6+ow+6+(freeR-hw)/2);hy=Math.max(cy+4,px(80-st.top));}
   else if(topW){const p=document.getElementById('pause').getBoundingClientRect(),q=document.querySelector('#top .right').getBoundingClientRect();
     hy=px(topM-hh/2);hx=px((p.right+q.left-hw)/2-st.left);cy=GAP;} // HUD na barra do topo
   else{hy=0;hx=cx;cy=hh+GAP;} // retrato: encosta na barra do topo; a folga fica acima dos botoes

@@ -44,7 +44,7 @@ async def cena(pg,k):
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(**({'executable_path':EXE} if EXE else {}))
-    alvo=[('',402,874,1206,2622,990,62,34)]+([('-duo',669,951,2007,2853,1640,24,20)] if os.environ.get('DUO') else [])
+    alvo=[('',402,874,1206,2622,990,62,34)]+([('-duo',669,951,2007,2853,1640,59,34)] if os.environ.get('DUO') else [])
     for lg in FRASES:
       for suf,vw,vh,PW,PH,gw,top,bot in alvo:
         out=f'{RAIZ}/store/screenshots/{lg}{suf}';os.makedirs(out,exist_ok=True)
