@@ -15,6 +15,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    // Central de Controle, notificações, ligação, Siri: o app perde o foco sem ir para o fundo, e o
+    // visibilitychange da página não dispara. O jogo pausa ao receber este evento (index.html, autoPause).
+    func sceneWillResignActive(_ scene: UIScene) {
+        (window?.rootViewController as? CAPBridgeViewController)?.bridge?.triggerWindowJSEvent(eventName: "appInactive")
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
@@ -57,7 +63,11 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         DispatchQueue.main.async {
             GKLocalPlayer.local.authenticateHandler = { [weak self] loginVC, _ in
                 if let loginVC = loginVC {
+                    self?.bridge?.triggerWindowJSEvent(eventName: "appInactive") // pausa a partida atrás da tela de login
                     self?.bridge?.viewController?.present(loginVC, animated: true)
+                } else if GKLocalPlayer.local.isAuthenticated {
+                    // login pronto: o jogo manda o recorde salvo no aparelho (feito antes do login ou sem internet)
+                    self?.bridge?.triggerWindowJSEvent(eventName: "gameCenterReady")
                 }
             }
         }

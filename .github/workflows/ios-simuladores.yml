@@ -1,0 +1,51 @@
+# Compila o app e abre em varios iPhones no simulador, com prints (tela inicial, jogo e volta depois de sair do app).
+# Nao assina, nao usa secrets e nao manda nada para a Apple. Prints: artefato "simuladores" da execucao.
+name: iOS → simuladores
+on:
+  workflow_dispatch:
+  push:
+    branches: ['revisao-*']
+    paths: ['index.html', 'ios/**', 'tools/simuladores/**', '.github/workflows/ios-simuladores.yml']
+permissions:
+  contents: read
+jobs:
+  simuladores:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '27.1'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Aparelhos disponiveis
+        run: xcrun simctl list runtimes; xcrun simctl list devicetypes | grep iPhone; xcrun simctl list devices available | grep -i iphone
+      - name: Copiar o jogo com o teste automatico
+        run: |
+          npm ci
+          npm run build
+          (echo '<script>'; cat tools/simuladores/teste.js; echo '</script>') >> www/index.html
+          npx cap sync ios
+      - name: Compilar para o simulador (em pe e deitado)
+        run: |
+          B() { xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$1" CODE_SIGNING_ALLOWED=NO build > "$1.log" 2>&1 \
+            || { grep -E "error:|warning:" "$1.log" | head -40; tail -30 "$1.log"; exit 1; }; }
+          mkdir -p "$RUNNER_TEMP/b"; B "$RUNNER_TEMP/b/pe"
+          grep -E "warning:" "$RUNNER_TEMP/b/pe.log" | grep "/ios/App/App/" | sort -u | head -20 || true
+          A="$RUNNER_TEMP/b/pe/Build/Products/Release-iphonesimulator/App.app"; ls "$A"; plutil -p "$A/PrivacyInfo.xcprivacy"; cat "$A/pt-BR.lproj/InfoPlist.strings" | plutil -p - || true
+          P=ios/App/App/Info.plist; cp $P "$RUNNER_TEMP/Info.bak"
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" -c "Add :UISupportedInterfaceOrientations array" -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeRight" $P
+          B "$RUNNER_TEMP/b/deitado"; cp "$RUNNER_TEMP/Info.bak" $P
+      - name: Rodar em pe
+        run: tools/simuladores/rodar.sh "$RUNNER_TEMP/b/pe/Build/Products/Release-iphonesimulator/App.app" "$RUNNER_TEMP/prints" "" "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 11" "iPhone 16e" "iPhone 17 Pro" "iPhone 17 Pro Max" "iPhone Air" "iPhone 18 Pro" "iPhone Duo"
+      - name: Rodar deitado
+        run: tools/simuladores/rodar.sh "$RUNNER_TEMP/b/deitado/Build/Products/Release-iphonesimulator/App.app" "$RUNNER_TEMP/prints" "-deitado" "iPhone SE (3rd generation)" "iPhone 17 Pro" "iPhone Duo"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simuladores
+          path: ${{ runner.temp }}/prints
